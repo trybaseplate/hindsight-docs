@@ -1,0 +1,49 @@
+---
+title: "Ontologies"
+description: "Use shared categories that reflect your buyers, products, and reporting needs."
+icon: "shapes"
+---
+
+An ontology is a shared vocabulary for classifying deal evidence. For example, an **Objections** ontology might distinguish implementation effort, adoption concerns, missing capabilities, and commercial barriers. Consistent definitions let your team compare the same signals across deals.
+
+Work with [Hindsight support](mailto:support@usehindsight.com) to configure ontologies around your business and reporting requirements. Start with real buyer language and representative deals, then agree on category boundaries and examples.
+
+## Ontology, extractor, finding
+
+| Concept | Defines | Objection example |
+| --- | --- | --- |
+| Ontology | Shared values, definitions, aliases, and tags | Implementation effort, including “too much work to roll out” |
+| Extractor | Instructions, output fields, model, and triggers | Find buyer objections after new documents arrive |
+| Finding | A result for one deal, with evidence and fields | Implementation effort; buyer quote; stakeholder; Open |
+
+```mermaid
+flowchart LR
+  A[Buyer says rollout will take too long] --> B[Objection extractor]
+  O[Ontology: Implementation effort] --> B
+  B --> C[Categorized finding]
+  C --> D[Status: Open]
+  C --> E[Supporting evidence]
+  C --> F[Comparison across deals]
+```
+
+An alias is another way of referring to the same category, not an additional category. Keep **what the buyer needs** (a use case), **why they are evaluating now** (a buying trigger), and **what could block purchase** (an objection) separate.
+
+## Configure with Hindsight
+
+1. Choose the business question: for example, which implementation concerns remain unresolved in enterprise losses?
+2. Collect a sample of buyer statements from won and lost deals.
+3. Define values with clear inclusion and exclusion rules, descriptions, and aliases.
+4. Publish the ontology, then select it in an extractor. Set fields such as buyer wording and resolution status on the extractor.
+5. Preview representative deals, review the matches, and refine definitions with support.
+
+The **Ontology** area includes custom types and Hindsight-managed defaults for decision drivers, competitors, and features. Published custom types can be reused by multiple extractors. Each extractor keeps its own instructions, fields, and schedule.
+
+For example, an ongoing objection extractor and a closed-deal objection assessment can share the same categories while running at different points in the sales cycle. Their findings remain separate results.
+
+## Evolve your vocabulary
+
+Publish changes when definitions are ready for use. When an extractor is configured to flag values outside the catalog, review its suggested values before including them in the published vocabulary. Review aliases and potential duplicates to avoid splitting one concept across several categories.
+
+Changes to an ontology are separate from running analysis again. Coordinate definition changes, reporting, and any reanalysis with Hindsight support; do not assume a catalog edit recomputes every existing result.
+
+[Extractors](/platform/explain/extractors) explains output configuration. [Good labels](/guides/good-labels) provides additional guidance on category quality.
