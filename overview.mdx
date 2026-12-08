@@ -70,7 +70,7 @@ Hindsight is **format-flexible**: PDFs, Office files, Markdown, audio, and video
 
 ### Sync & analysis cadence
 
-By default, Hindsight pulls the latest from connected integrations **every 12 hours** while a deal is open and continues for **14 days after it closes**. By default, deal analysis re-runs on **every stage change** and whenever **new context sources are uploaded**—so the deal memory stays current as the opportunity moves.
+By default, Hindsight pulls the latest from connected integrations **every 12 hours** while a deal is open and continues for **14 days after it closes**. Analysis uses independent [extractor triggers](/platform/explain/extractors#independent-triggers-and-schedules). Summary runs on import and every stage change; optional extractors run according to their own events and deal conditions.
 
 You control when deal analysis runs. **Enterprise customers can also configure custom integration sync schedules** to match their data-refresh and operating requirements.
 

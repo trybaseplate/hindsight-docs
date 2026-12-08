@@ -31,7 +31,9 @@
     "groups": [
       {
         "group": "Overview",
-        "pages": ["overview"]
+        "pages": [
+          "overview"
+        ]
       },
       {
         "group": "Get Started",
@@ -45,12 +47,26 @@
         ]
       },
       {
+        "group": "Analysis",
+        "pages": [
+          "guides/deal-analysis",
+          "platform/explain/extractors",
+          "platform/explain/ontologies",
+          "platform/explain/credits",
+          "guides/custom-dashboards"
+        ]
+      },
+      {
         "group": "MCP",
-        "pages": ["integrations/mcp"]
+        "pages": [
+          "integrations/mcp"
+        ]
       },
       {
         "group": "Security & Compliance",
-        "pages": ["security-compliance"]
+        "pages": [
+          "security-compliance"
+        ]
       },
       {
         "group": "REST API",
@@ -82,7 +98,13 @@
       },
       {
         "group": "Release Notes",
-        "pages": ["release-notes/release-notes", "release-notes/pages", "release-notes/mcp-2.0"]
+        "pages": [
+          "release-notes/release-notes",
+          "release-notes/extractors-and-credits",
+          "release-notes/custom-dashboards-and-artifacts",
+          "release-notes/pages",
+          "release-notes/mcp-2.0"
+        ]
       }
     ]
   },

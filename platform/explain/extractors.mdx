@@ -1,0 +1,86 @@
+---
+title: "Extractors"
+description: "Configure outputs, instructions, models, and independent analysis triggers."
+icon: "layer-group"
+---
+
+An extractor is a repeatable analysis of one deal. It can classify evidence, capture multiple related fields, or score a deal against a rubric. Extractors replace Custom Answers and Custom Metrics.
+
+Open **Extractors** in Hindsight to see each extractor's model, credits per run, and automatic triggers. Select **Add extractor** to start a configuration, or open an existing extractor to review its setup and activity.
+
+## Define the output
+
+Choose **one finding** for a single assessment or **multiple findings** for distinct objections, use cases, or stakeholders. Add fields that make each finding useful:
+
+| Field type | Example | Configuration tip |
+| --- | --- | --- |
+| Text | Buyer's explanation | Specify the perspective and desired detail. |
+| Number | Stated number of users | Define units and require evidence. |
+| Boolean | Budget confirmed | Define what counts as confirmation. |
+| Select | Open / Partially resolved / Resolved | Give choices clear boundaries. |
+| Score | Champion strength | Define a minimum, maximum, and scoring rubric. |
+
+One extractor supports up to 20 fields. All fields in the same execution share the extractor's run price; they are not separately charged. Group related outputs that need the same evidence and update frequency. Use separate extractors when their triggers or model requirements differ.
+
+Categorical extractors need a published [ontology](/platform/explain/ontologies). Additional fields describe the finding; the ontology defines its shared classification. If **every field is a score**, an extractor can be published without an ontology. A text-only definition needs a classification before it can be published as a new categorical extractor.
+
+## Write instructions
+
+Describe what qualifies as a finding, what to exclude, and what to do when evidence is missing. Attach reference assets where useful. For example:
+
+> Identify distinct purchase objections explicitly raised by buyers. Match each to our Objections ontology. Capture the buyer's wording, stakeholder, and resolution status. Merge repeated mentions of the same concern. Exclude neutral questions and seller speculation. Do not infer that an objection was resolved without buyer evidence.
+
+Use identifying fields when repeated instances of one category need to remain distinct, such as the same persona category held by two different stakeholders.
+
+## Model and strategy
+
+Choose **Fast** for simple classifications, **General purpose** for answers and scoring, or **Frontier** for difficult judgments. **Automatic** selects document context or retrieval based on the deal. **Deep research** uses additional searches and evidence checks and is available with General purpose and Frontier.
+
+The editor displays the current model and **credits per run**. Hindsight may update the underlying models. Use the displayed tier and strategy quote to assess consumption; see the [credit guide](/platform/explain/credits).
+
+Hindsight manages model and output settings for built-ins. Their model tier does not change their one-credit run price.
+
+## Independent triggers and schedules
+
+Each extractor has its own event-based schedule. The current editor supports:
+
+- Deal imported.
+- Every new document.
+- Every stage change.
+- A change to selected deal properties.
+- Entry into selected stages.
+- A deal moving from not matching to matching specified conditions.
+
+**Run when** starts analysis. **Only for deals matching** restricts which deals are eligible. A matching event is a transition into a condition, rather than a recurring run merely because the deal still matches. These schedules are based on events; they do not specify a daily or weekly timer.
+
+```mermaid
+flowchart TD
+  A[Deal event] --> B{Extractor trigger matches?}
+  B -->|No| X[Skip]
+  B -->|Yes| C{Deal conditions match?}
+  C -->|No| X
+  C -->|Yes| D[Run selected extractor]
+  D --> E[Publish findings and settle credits]
+```
+
+Removing all automatic triggers stops scheduled runs for optional built-ins. Summary retains required import and stage-change triggers. Creating or updating one extractor does not require every other extractor to run.
+
+## Practical setups
+
+| Extractor | Trigger | Deal condition | Output |
+| --- | --- | --- | --- |
+| Buyer objections | New document | Your target segment | Multiple categorized objections, wording, status |
+| Closed-deal assessment | Entry into Closed Won or Closed Lost | Your target pipeline | Scores against your close-review rubric |
+| Primary use case | Import and selected property changes | Relevant product line | One workflow classification and explanation |
+
+These are configuration examples, not pre-enabled schedules. Preview on a won deal, a lost deal, and a deal with sparse evidence before publishing. Preview tests are free and do not publish findings.
+
+## Migrating Custom Answers and Custom Metrics
+
+Open the **Legacy extractors** section and use **Migrate** for the item or group. Review the proposed fields and, for categorical outputs, choose a primary classification field and review the proposed ontology. Select and boolean fields can supply that classification; numeric scores cannot. Score-only configurations do not require an ontology.
+
+A group becomes one extractor. Existing schedules and conditions are checked during conversion. Unsupported configurations can block conversion, including different conditions within a group or partially scheduled fields; resolve the reported issue with Hindsight support rather than assuming it will be dropped.
+
+Review migrated results and setup before enabling additional runs. Contact [Hindsight support](mailto:support@usehindsight.com) to plan your workspace transition and confirm the treatment of your configuration and historical outputs.
+
+Legacy references remain at [Custom Answers](/platform/explain/answers) and [Custom Metrics](/platform/explain/metrics). For credit conversion timing, see the [migration FAQ](/platform/explain/credits#migration-faq).
