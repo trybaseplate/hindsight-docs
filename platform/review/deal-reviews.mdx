@@ -19,7 +19,7 @@ Hindsight analyzes multiple data sources from each deal:
 Deal data is synced automatically every 12 hours for the deals you select to import for analysis. Auto-import rules can be configured to automate the win-loss analysis process end-to-end.
 
 ### Outputs
-For every analyzed deal, Hindsight creates a comprehensive deal story containing:
+The Summary extractor creates a deal story. Depending on available evidence, it includes:
 
 - **Executive Summary**
 - **Timeline**
@@ -45,16 +45,15 @@ Track which product capabilities influenced the deal:
 - **Competitive Context**: Features compared against competitor offerings
 
 ### Competitive Intelligence
-Comprehensive competitor analysis for every deal:
+When the Competitors extractor runs, it can capture:
 - **Competitor Identification**: Automatic detection and tagging of competitors
 - **Precision Tagging**: Automatically classify if competitors were incumbents, primary, or secondary
 - **Outcome Classification**: Whether competitors were mentioned, evaluated, or selected
 - **Positioning Analysis**: How competitors were positioned vs. your solution
 
-### Custom Insights:
-Create custom prompts to extract specific insights:
-- **Metrics**: AI evaluates deals against a 1-5 scale rubric
-- **Answers**: Free-form answers with configurable prompts, length, and format
+### Custom insights
+
+Use [Extractors](/platform/explain/extractors) to capture text, numbers, booleans, selections, and scores against your rubrics. Choose one or multiple findings and use shared [ontologies](/platform/explain/ontologies) for classifications configured with Hindsight support. Optional built-ins run according to their own triggers and deal conditions.
 
 ## CRM Integration & Sync-Back
 
@@ -72,10 +71,9 @@ Requires HubSpot or Salesforce integration with Admin / Write access.
 ## Analysis Triggers & Automation
 
 ### Automatic Analysis
-Deals are automatically analyzed when:
-- Deal stage changes to "Closed Won" or "Closed Lost"
-- Deal meets auto-import criteria (configured in settings)
-- New deal data is available (win-loss interviews, CRM properties)
+Each extractor has its own automatic schedule: import, new documents, stage changes, selected property changes, or a transition into matching deal conditions. Summary retains required import and stage-change triggers. A new document does not necessarily rerun every configured extractor.
+
+See [Deal Analysis](/guides/deal-analysis) for setup and [Deal Credits and migration](/platform/explain/credits) for the end-of-January 2027 transition.
 
 ### Manual Analysis
 You can also trigger analysis manually:
