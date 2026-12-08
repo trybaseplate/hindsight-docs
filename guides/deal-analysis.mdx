@@ -3,21 +3,52 @@ title: "Deal Analysis"
 description: "Turn deal evidence into repeatable insights with Extractors and shared ontologies."
 ---
 
-Hindsight reads connected CRM data, calls, emails, notes, and documents to produce structured deal insights. **Extractors** define what to capture, how to assess it, and when to update it. They replace Custom Answers and Custom Metrics with one configuration for classifications, written findings, and scores.
+Ask **“How often does unproven ROI come up in our enterprise deals?”** Reading a handful of relevant call excerpts can explain the concern. To measure how common it is, you need consistent classifications across the deals you want to count.
+
+Hindsight uses **Extractors** to process deal evidence ahead of those questions. They capture findings, scores, and [ontology categories](/platform/explain/ontologies) that dashboards and agents can reuse. Instead of asking an AI to rediscover and classify every objection each time, you can query the structured results, then open source evidence to understand the details.
+
+## From conversations to measurable answers
+
+Suppose you select 200 enterprise deals for a review. In this fictional example, 180 have been processed by the relevant extractor with enough evidence for the assessment, and 45 of those contain an Unproven ROI objection.
+
+| Question | Answer from the structured results |
+| --- | --- |
+| How many analyzed deals had this objection? | 45 distinct deals, rather than a count of quotes or repeated mentions. |
+| What share of analyzed deals is that? | 45 ÷ 180 = 25%, with the denominator stated. |
+| What is missing from the picture? | 20 selected deals are outside the assessed population. |
+| What did buyers actually say? | Open the contributing deals and inspect the supporting evidence. |
+
+The percentage describes the **assessed population**, not every deal your company has ever worked. For a real analysis, check the filters, relevant extractor coverage, freshness, and missing evidence before choosing the denominator. Several categories can apply to one deal, so category percentages need not add to 100%.
+
+### Quantify patterns, then explain them
+
+[Ontologies](/platform/explain/ontologies) give findings shared category IDs and definitions. “Cannot justify the spend” and “need to prove the return” can map to the same Unproven ROI category, while an explicit budget ceiling maps to Affordability. You can count those categories, compare segments, and investigate differences without treating every phrase as a separate theme.
+
+[Custom Dashboards](/guides/custom-dashboards) aggregate the eligible structured data for their configured question. A chart's contributing-deal count comes from those records, rather than an AI extrapolating from a few retrieved excerpts. Source excerpts still matter: use them to explain a measured pattern and verify the classifications behind it.
+
+### Spend less time and fewer tokens re-reading sources
+
+[Extractors](/platform/explain/extractors) do the recurring reading and classification when deal events trigger them. Later questions can start with saved findings and aggregates, then retrieve the specific evidence needed for explanation. That reduces the source text an agent needs to process repeatedly and can make recurring questions faster and less token-intensive.
+
+The work is moved into preprocessing and reused; extraction itself still consumes credits. A new question that was not captured by your extractors may need additional document research. The savings depend on the question, coverage, and how often the same results are reused.
+
+### Make answers more consistent and checkable
+
+A published extractor applies the same instructions and output fields across deals. A shared ontology makes categories comparable. Structured calculations handle the counts, while supporting evidence lets your team inspect why a deal received a classification.
+
+This improves the basis for accurate answers: the agent can reason from defined categories and calculated results rather than inventing a total from sampled passages. Extraction can still miss or misclassify evidence. Preview representative deals, review findings, and refine definitions when the results do not match what buyers said.
 
 ```mermaid
-flowchart LR
-  A[CRM and deal documents] --> B[Deal context and Summary]
-  B --> C[Extractors]
-  O[Shared ontology values] --> C
-  C --> D[Findings with evidence]
-  D --> E[Dashboards]
-  D --> F[Reports and agents]
-  E --> G[Artifacts]
-  F --> G
+flowchart TD
+  A[Calls, emails, CRM and documents] --> B[Extractors process evidence on configured events]
+  O[Ontology definitions] --> B
+  B --> C[Saved structured findings with evidence]
+  C --> D[Count and compare eligible deals]
+  D --> E[Answer recurring questions]
+  E --> F[Retrieve targeted evidence to explain why]
 ```
 
-Each extractor has its own instructions, output fields, model settings, triggers, and deal conditions. An ontology supplies shared categories; the extractor supplies the analysis that uses them. A score-only extractor can work without an ontology.
+Each extractor has its own instructions, output fields, model settings, triggers, and deal conditions. An ontology supplies shared categories; the extractor supplies the analysis that uses them. A score-only extractor can work without an ontology. Extractors replace Custom Answers and Custom Metrics.
 
 ## Choose what to analyze
 

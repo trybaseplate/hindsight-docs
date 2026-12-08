@@ -1,12 +1,198 @@
 ---
 title: "Extractors"
-description: "Configure outputs, instructions, models, and independent analysis triggers."
+description: "Capture buyer objections, use cases, and assessments consistently across your deals."
 icon: "layer-group"
 ---
 
-An extractor is a repeatable analysis of one deal. It can classify evidence, capture multiple related fields, or score a deal against a rubric. Extractors replace Custom Answers and Custom Metrics.
+Your sales team asks: **“Which buyer objections still need a response?”** The answers are spread across calls, emails, and deal notes.
 
-Open **Extractors** in Hindsight to see each extractor's model, credits per run, and automatic triggers. Select **Add extractor** to start a configuration, or open an existing extractor to review its setup and activity.
+An **extractor** turns that evidence into specific findings your team can act on. You define what to look for once, and it captures the same information across deals whenever its configured triggers run.
+
+For example, a buyer says: *“We have the budget, but I need a stronger business case.”* An objection extractor could capture:
+
+| Objection | Who raised it | Status | Evidence |
+| --- | --- | --- | --- |
+| Unproven value or ROI | Maya, Finance | Open | “We have the budget, but I need a stronger business case.” |
+
+This fictional example gives a rep a specific concern to address. Across deals, consistent findings help an enablement team investigate recurring objections and decide where better proof, guidance, or training is needed. Supporting evidence lets them check what buyers actually said.
+
+## Why extract before you ask?
+
+Without saved findings, answering the same question again can mean retrieving, reading, and classifying the source material again. An extractor does that recurring work ahead of time, then publishes results that agents and dashboards can reuse.
+
+For a question such as “How many deals have an unresolved ROI objection?”, start with the structured findings and the selected deal population. Use targeted source research to explain the result. This can reduce response time and repeated model-token use, while keeping the count grounded in records rather than a handful of excerpts.
+
+Extraction uses credits, and questions outside the configured outputs can still require fresh research. Its value is greatest when your team repeatedly needs the same signals across many deals. See [how preprocessing supports measurable answers](/guides/deal-analysis#from-conversations-to-measurable-answers).
+
+## Start with the question you need to answer
+
+| Your question | What an extractor captures | What you can do with it |
+| --- | --- | --- |
+| Which objections remain unresolved? | Objection, stakeholder, buyer wording, resolution status | Prepare a response and examine recurring barriers. |
+| Which workflows are buyers trying to improve? | Use case, current process, desired outcome | Compare buyer needs and bring concrete examples to product planning. |
+| Who is involved in the buying decision? | Functional persona, stakeholder, buying role, priorities | See whose concerns are represented and where to ask follow-up questions. |
+| How strong is our champion? | Scores against an explicit rubric, with reasoning | Review qualification consistently and focus coaching on the evidence. |
+
+Start with one question your team repeatedly answers by rereading deal documents. Decide what a useful answer should contain, then configure an extractor to capture it. The worked example below shows how the question becomes findings and a reusable definition.
+
+## Worked example: buyer objections
+
+A revenue team wants two views: objections that need a response during an active deal, and the objection that most affected the outcome after closing. Both views should use the same vocabulary so “Unproven ROI” means the same thing in each.
+
+### What your team gets
+
+Suppose a fictional deal contains these buyer statements:
+
+- Maya from Finance: “We have the budget, but I need a stronger business case.”
+- Jordan: “Our team cannot take on the migration this quarter.”
+- At close, Maya: “We deferred because we could not justify the return.”
+
+An illustrative result would look like this:
+
+| Extractor | Ontology value | Output fields |
+| --- | --- | --- |
+| Buyer objections | Unproven value or ROI | Stakeholder: Maya; status: Open; her business-case concern |
+| Buyer objections | Implementation effort | Stakeholder: Jordan; status: Open; his migration-capacity concern |
+| Objection most relevant to the outcome | Unproven value or ROI | Explanation connecting Maya's closing statement to the decision |
+
+Each finding should carry supporting evidence and reasoning. The closing assessment does not overwrite the ongoing extractor's findings. The shared ontology lets both classify the same concept consistently, while their questions and outputs differ.
+
+Each extractor execution has its own displayed run price. Two findings or three fields in the ongoing extractor do not become separate field-level charges. See [Deal Credits](/platform/explain/credits) for prerequisite runs and other accounting details.
+
+### How the setup produces those findings
+
+The **ontology** supplies shared objection categories. Each **extractor** defines a question, the details to capture, and the events that start its analysis. Reuse the categories while keeping the ongoing review and closing assessment separate.
+
+<Note>
+The YAML below is an illustration using `hindsight.yaml` naming conventions, not an import or apply tutorial. It references the `objections` vocabulary defined in the [ontology example](/platform/explain/ontologies#example-a-buyer-objections-vocabulary). These excerpts do not define your whole workspace setup or replace required Summary triggers.
+</Note>
+
+### 1. Capture objections as new evidence arrives
+
+This extractor returns multiple findings, one per objection category and stakeholder. `ontology: objections` supplies the classification; the fields add detail to each finding.
+
+```yaml
+version: 1
+extractors:
+  buyer_objections:
+    name: Buyer objections
+    ontology: objections
+    cardinality: many
+    model_tier: general
+    mode: automatic
+    allow_suggestions: true
+    instructions: >
+      Find explicit purchase objections raised by buyers and
+      cite the evidence. Return one finding per objection
+      category and stakeholder; merge repeated mentions by the
+      same stakeholder. Exclude neutral questions and seller
+      speculation. Record the buyer's wording and latest
+      evidenced resolution. Do not mark a concern resolved
+      without buyer confirmation. If evidence is insufficient,
+      do not guess.
+    fields:
+      - id: stakeholder
+        name: Stakeholder
+        type: text
+        identifies_finding: true
+      - id: buyer_wording
+        name: Buyer wording
+        type: text
+      - id: resolution_status
+        name: Resolution status
+        type: select
+        options: [Open, Partially resolved, Resolved]
+
+triggers:
+  - id: objections-on-new-document
+    on: new_document
+    run: [buyer_objections]
+```
+
+`cardinality: many` allows several findings on one deal. `identifies_finding: true` on Stakeholder keeps two people raising the same objection as distinct findings. The ontology classification is already part of the finding; it should not be repeated as a select field.
+
+`allow_suggestions: true` lets the extractor flag evidenced categories outside the catalog for review. It does not automatically add them to the published vocabulary. The new-document trigger starts this extractor when new deal evidence arrives; it does not start every other extractor.
+
+### 2. Use the same ontology for the closing assessment
+
+A separate extractor can ask a different question, return one finding, and run only when the deal closes. It references **the same `objections` ontology**, but keeps its own fields and instructions.
+
+```yaml
+version: 1
+extractors:
+  outcome_objection:
+    name: Objection most relevant to the outcome
+    ontology: objections
+    cardinality: one
+    model_tier: general
+    mode: automatic
+    instructions: >
+      Identify the buyer objection most clearly supported as
+      affecting the final deal outcome. Cite evidence connecting
+      it to the decision. Do not assume every lost deal had an
+      objection or infer causation from a mention alone. Return
+      no finding when evidence is insufficient.
+    fields:
+      - id: outcome_explanation
+        name: Effect on the outcome
+        type: text
+
+triggers:
+  - id: assess-objection-at-close
+    on: stage_change
+    stages: [Closed Won, Closed Lost]
+    run: [outcome_objection]
+```
+
+The stage labels illustrate your closing stages; choose the corresponding stages from your own pipeline. These are independent configurations: changing the close-review trigger does not change the ongoing objection extractor's schedule.
+
+## Example: a scorecard without an ontology
+
+A numeric assessment can use bounded score fields directly. Do not turn score levels into categories. When an extractor has no ontology, **every output field must be a score**; explanations belong in the finding's reasoning.
+
+```yaml
+version: 1
+extractors:
+  champion_scorecard:
+    name: Champion assessment
+    cardinality: one
+    model_tier: general
+    mode: automatic
+    instructions: >
+      Assess the strongest evidenced buyer champion. Cite buyer
+      actions, not title or seller optimism. Score advocacy from
+      1 (no advocacy evidenced) through 3 (some internal
+      support) to 5 (actively mobilizes stakeholders). Score
+      influence from 1 (no decision influence evidenced) through
+      3 (influences evaluation) to 5 (demonstrably shapes the
+      decision). Explain each score in the finding reasoning. If
+      source evidence is too sparse to assess, return no finding
+      rather than inventing scores.
+    fields:
+      - id: advocacy
+        name: Champion advocacy
+        type: score
+        min: 1
+        max: 5
+      - id: influence
+        name: Champion influence
+        type: score
+        min: 1
+        max: 5
+
+triggers:
+  - id: champion-on-new-document
+    on: new_document
+    run: [champion_scorecard]
+```
+
+Here, `ontology` is omitted because both fields are scores. In contrast, a persona extractor would classify a stakeholder's functional role using an ontology and record champion status as a separate field.
+
+Preview each configuration on won, lost, and sparse-evidence deals before publishing. Preview tests are free and do not publish findings.
+
+## Configure your own extractor
+
+Open **Extractors** in Hindsight and select **Add extractor**, or open an existing extractor to review its setup and activity. Choose the question and useful output first, then configure the fields, model, and triggers below.
 
 ## Define the output
 
@@ -64,16 +250,6 @@ flowchart TD
 ```
 
 Removing all automatic triggers stops scheduled runs for optional built-ins. Summary retains required import and stage-change triggers. Creating or updating one extractor does not require every other extractor to run.
-
-## Practical setups
-
-| Extractor | Trigger | Deal condition | Output |
-| --- | --- | --- | --- |
-| Buyer objections | New document | Your target segment | Multiple categorized objections, wording, status |
-| Closed-deal assessment | Entry into Closed Won or Closed Lost | Your target pipeline | Scores against your close-review rubric |
-| Primary use case | Import and selected property changes | Relevant product line | One workflow classification and explanation |
-
-These are configuration examples, not pre-enabled schedules. Preview on a won deal, a lost deal, and a deal with sparse evidence before publishing. Preview tests are free and do not publish findings.
 
 ## Migrating Custom Answers and Custom Metrics
 

@@ -36,24 +36,30 @@
         ]
       },
       {
-        "group": "Get Started",
-        "pages": [
-          "deals-quickstart",
-          "guides/knowledge-base-setup",
-          "quickstart-ci",
-          "guides/recipes",
-          "guides/plays",
-          "guides/pages"
-        ]
-      },
-      {
         "group": "Analysis",
         "pages": [
           "guides/deal-analysis",
+          "deals-quickstart",
           "platform/explain/extractors",
           "platform/explain/ontologies",
-          "platform/explain/credits",
-          "guides/custom-dashboards"
+          "guides/custom-dashboards",
+          "platform/explain/credits"
+        ]
+      },
+      {
+        "group": "Context",
+        "pages": [
+          "guides/knowledge-base-setup"
+        ]
+      },
+      {
+        "group": "Use Cases",
+        "pages": [
+          "guides/use-cases",
+          "guides/recipes",
+          "quickstart-ci",
+          "guides/plays",
+          "guides/pages"
         ]
       },
       {

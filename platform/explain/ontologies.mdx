@@ -1,12 +1,79 @@
 ---
 title: "Ontologies"
-description: "Use shared categories that reflect your buyers, products, and reporting needs."
+description: "Define shared categories to compare buyer needs and purchase barriers across deals."
 icon: "shapes"
 ---
 
-An ontology is a shared vocabulary for classifying deal evidence. For example, an **Objections** ontology might distinguish implementation effort, adoption concerns, missing capabilities, and commercial barriers. Consistent definitions let your team compare the same signals across deals.
+Two lost deals are marked “Price.” In one, the buyer says the product is over budget. In the other, they have the budget but cannot justify the return. Your team needs to know which problem it is addressing.
 
-Work with [Hindsight support](mailto:support@usehindsight.com) to configure ontologies around your business and reporting requirements. Start with real buyer language and representative deals, then agree on category boundaries and examples.
+An **ontology** is the set of categories and definitions Hindsight uses to keep those distinctions consistent across deals. For buyer objections, it can separate these fictional examples:
+
+| What the buyer says | Shared category | What your team can investigate |
+| --- | --- | --- |
+| “Our budget is capped below that price.” | Price or affordability | Budget limits and commercial fit. |
+| “We have the budget, but cannot justify the return.” | Unproven value or ROI | Whether the business case and proof address the buyer's expectations. |
+| “We cannot spare a team to migrate this quarter.” | Implementation effort | Staffing, rollout effort, and the proposed implementation plan. |
+
+Now “too expensive” and “cannot prove the ROI” do not automatically become the same reporting bucket. Your team can compare specific barriers, review the supporting deals, and choose a response based on the evidence.
+
+The ontology defines **what each category means**. An [extractor](/platform/explain/extractors#worked-example-buyer-objections) reads the evidence, matches it to those categories, and captures details such as who raised the concern and whether it was resolved.
+
+## Turn tags into quantities you can compare
+
+When the same category ID is applied across deals, it becomes a grouping you can count and compare. You can ask how many analyzed deals had an ROI objection, compare that share across segments, or examine outcomes for deals with that objection. Multiple quotes from one deal do not have to become multiple deals in the count.
+
+That is a different question from asking an agent to find a few examples of pricing concerns. Retrieved examples help explain a theme; tagged records let you measure it across the eligible, analyzed population. Check extraction coverage, filters, and missing evidence so the denominator is clear. A missing finding alone does not prove the buyer had no concern.
+
+The numbers describe the extracted data, so their usefulness depends on the quality of the definitions and classifications. Review source evidence and refine ambiguous categories with your team. See [a worked population and percentage example](/guides/deal-analysis#from-conversations-to-measurable-answers).
+
+## Example: a buyer-objections vocabulary
+
+Here is how you would define those three categories. The YAML makes each value's stable ID, label, boundaries, and buyer-language aliases visible.
+
+<Note>
+These YAML examples illustrate configuration using the `hindsight.yaml` naming conventions. They are for reading and discussion, not instructions to import or apply a file. Configure and publish your workspace setup in Hindsight with support.
+</Note>
+
+```yaml
+version: 1
+ontologies:
+  objections:
+    name: Buyer objections
+    description: >
+      Explicit buyer barriers that could delay or stop a purchase.
+    values:
+      - id: affordability
+        label: Price or affordability
+        description: >
+          The price exceeds the buyer's available budget.
+          Excludes questions about whether the return justifies
+          the spend.
+        aliases: [over budget, cannot afford it]
+        tags: [commercial]
+
+      - id: unproven_roi
+        label: Unproven value or ROI
+        description: >
+          The buyer cannot justify the investment or doubts the
+          business impact. Excludes an explicit budget ceiling.
+        aliases: [prove the ROI, cannot justify the spend]
+        tags: [commercial]
+
+      - id: implementation_effort
+        label: Implementation effort
+        description: >
+          The buyer lacks the time, people, or migration
+          capacity to deploy. Excludes concerns about whether
+          users will adopt it after rollout.
+        aliases: [no bandwidth to implement, migration is too much work]
+        tags: [delivery]
+```
+
+This is a small illustrative vocabulary; tailor the coverage to your product and actual deal evidence. An alias helps recognize the same concept in different words. A tag groups values, such as the two commercial objections above.
+
+The ontology does **not** specify when to run, which model to use, or whether an objection is resolved. Those choices belong to the [extractor and its output fields](/platform/explain/extractors#worked-example-buyer-objections).
+
+For example, “We have budget, but I still cannot justify the spend” points to `unproven_roi`. “Our team has no bandwidth to migrate” points to `implementation_effort`. The extractor must check context and evidence rather than classify by keyword alone.
 
 ## Ontology, extractor, finding
 
@@ -28,7 +95,21 @@ flowchart LR
 
 An alias is another way of referring to the same category, not an additional category. Keep **what the buyer needs** (a use case), **why they are evaluating now** (a buying trigger), and **what could block purchase** (an objection) separate.
 
+## Other useful vocabularies
+
+| What you want to understand | Ontology values | Details the extractor captures |
+| --- | --- | --- |
+| Which functions are involved in buying? | Revenue operations, Security, Finance | Stakeholder name, job title, buying role, priorities |
+| Which workflows do buyers need? | Pipeline inspection, Account research, Renewal planning | Current workflow, desired outcome, success criteria |
+| Why did the evaluation start now? | Incumbent renewal, New executive mandate, Audit deadline | Stated event date, affected team, business impact |
+
+**Persona is different from buying role.** A revenue operations stakeholder might be a champion, evaluator, or blocker; those roles are not mutually exclusive functional personas. Similarly, **pipeline inspection** is a use case, while **a new CRO's mandate** can explain why the evaluation started now.
+
+Use these as starting points for a conversation with Hindsight, then replace generic categories with definitions grounded in your business.
+
 ## Configure with Hindsight
+
+Work with [Hindsight support](mailto:support@usehindsight.com) to define categories around the decisions your team needs to make. Start with real buyer statements rather than a generic list of labels.
 
 1. Choose the business question: for example, which implementation concerns remain unresolved in enterprise losses?
 2. Collect a sample of buyer statements from won and lost deals.
