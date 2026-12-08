@@ -1,0 +1,40 @@
+---
+title: "Custom Dashboards"
+description: "Build live views of your deal data, edit them with AI, and investigate the supporting deals."
+icon: "chart-line"
+---
+
+Open **Dashboards** to explore live views of your workspace or create a dashboard around your team's questions. Start with **Overview**, **Competitive landscape**, **Product opportunities**, or **Buyer insights**. Some charts require additional extractor setup and show guidance when that setup is missing.
+
+## Create and refine
+
+1. Select **Create dashboard** and describe the question you want to track. For example: “Show competitive deal volume and win rate by competitor for enterprise deals.”
+2. Review the proposed title, charts, and tables. Ask follow-up questions to refine the preview.
+3. Select **Create dashboard** to save it.
+4. Use the edit controls to change cards manually or ask AI for changes. Review and save the proposed changes, or discard them.
+
+Editing a built-in dashboard and saving creates a workspace copy; the original remains available.
+
+## Filter and investigate
+
+Apply shared filters to focus on a segment, then drill into contributing deals to examine the evidence. Individual cards can also have their own filters. Viewer filters temporarily replace dashboard defaults; explicitly choose **Use as dashboard default** when you want to save them in an edit.
+
+Ask about a chart to explore the qualitative reasons behind its numbers. An extractor's categories and fields determine which signals are available; work with Hindsight on [ontology](/platform/explain/ontologies) and [extractor](/platform/explain/extractors) setup when a question needs additional data.
+
+## Live dashboard or saved report?
+
+```mermaid
+flowchart LR
+  A[Deal data and extracted findings] --> B[Live dashboard]
+  B --> C[Filter and drill into deals]
+  B --> D[Save as Page]
+  D --> E[HTML snapshot in Artifacts]
+```
+
+A live dashboard evaluates its saved definition against current accessible data when loaded or refreshed. **Save as Page** creates an HTML snapshot for reporting. A snapshot is a saved output, rather than a live dashboard with automatic refresh. Saved dashboards also appear in [Artifacts](/guides/pages).
+
+Share a workspace link with colleagues who have access. Live dashboards are not public publishing links. Current Custom Dashboards do not provide automatic refresh schedules or arbitrary formulas; confirm a proposed chart in the editor rather than assuming every analytics operation is available.
+
+## Legacy Win-Loss Dashboard
+
+The previous Win-Loss Dashboard is deprecated in favor of Custom Dashboards. It remains at [Legacy Dashboard](https://app.usehindsight.com/dashboard/legacy); the [legacy guide](/platform/analytics) remains available for reference. Stage journey analytics remain a separate view. This documentation does not specify a legacy removal date.

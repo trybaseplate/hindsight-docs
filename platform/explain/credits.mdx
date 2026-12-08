@@ -1,0 +1,104 @@
+---
+title: "Deal Credits and Migration"
+description: "Understand extractor consumption, estimate usage, and prepare for the January 2027 transition."
+icon: "coins"
+---
+
+Deal Credits are moving from a bundled deal-review charge to consumption **per extractor run on a deal**. Standard General purpose extractors and Hindsight's built-ins typically cost **one new credit per completed run**. Higher-tier models and Deep research may cost more. Review the price shown in Extractors before configuring automatic runs.
+
+<Info>
+Existing customers are scheduled to migrate at the **end of January 2027**. Each legacy credit converts to **10 new credits**, with individual credit allowances converted as part of the workspace transition. Hindsight will coordinate migration for customers with a customer success manager or custom agreement.
+</Info>
+
+## Before and after
+
+| | Before workspace migration | After workspace migration |
+| --- | --- | --- |
+| Unit of consumption | Full deal review | Individual extractor run on a deal |
+| Standard charge | 1 legacy credit per full review | Typically 1 new credit per extractor run |
+| Allowance example | 1,000 legacy credits | 10,000 new credits |
+| Control | Bundled analysis | Select extractors, models, and independent triggers |
+
+```mermaid
+flowchart LR
+  A[1000 legacy credits] -->|Multiply by 10| B[10000 new credits]
+  B --> C[Usage depends on which extractors run]
+```
+
+The conversion changes credit denomination. It does not mean that every workload will consume the same share of its allowance: extractor count, frequency, and model choices determine usage.
+
+## What counts as a run?
+
+A completed execution of one extractor on one deal uses the displayed run price, including all fields in that execution. Multiple findings or fields do not each create a separate charge.
+
+- **Built-ins:** Summary, Decision drivers, Competitors, and Features each cost one credit per completed run in the new model.
+- **Models and strategy:** Fast uses fewer credits than General purpose; Frontier and Deep research can use more. The editor displays the applicable price.
+- **No findings:** A successful run with no findings still consumes credits.
+- **Failures:** Failed generation or publication releases the reserved credits.
+- **Skipped analysis:** Disabled or filtered-out extractors are skipped without a run charge.
+- **Preview:** Preview tests are free and do not publish results.
+- **Summary prerequisite:** If an extractor needs a missing Summary, generating it is a separate one-credit run. Reusing an existing Summary adds no Summary charge.
+
+Optional built-ins can be removed from automatic triggers. Summary has required import and stage-change triggers in the current product; include those runs when estimating usage.
+
+## Estimate your workload
+
+For each extractor, multiply **deals × completed runs per deal × displayed credits per run**, then add the results. Include required Summary runs and any additional prerequisite runs. The same deal can incur repeated runs as events arrive.
+
+The following is an illustration using one-credit extractors. Each row is a separate scenario for 100 deals, with one run of each selected extractor per deal and no additional prerequisite runs.
+
+| Selected extractors per deal | Completed runs | New credits consumed |
+| --- | --- | --- |
+| 1 | 100 | 100 |
+| 4 | 400 | 400 |
+| 10 | 1,000 | 1,000 |
+
+For a mixed schedule, suppose 100 deals each receive one Summary run, while only 30 closed deals receive one standard scorecard run: **100 + 30 = 130 new credits**. Extra stage changes, new documents, or a different model configuration change that estimate.
+
+```mermaid
+pie title Example usage: 130 new credits
+  "Summary: 100 deals" : 100
+  "Close scorecard: 30 deals" : 30
+```
+
+## Monitor and control usage
+
+The Extractors list shows **Credits / run** alongside each model and trigger schedule. Administrators can use this to review configured costs and use **Settings → Usage** to check the workspace's active credit balance. Per-extractor consumption breakdowns are part of the credit rollout; ask Hindsight support to review actual usage by extractor during your transition.
+
+Avoid running every extractor for every new document by default. Set conditions for relevant deals, run close-review scorecards on closing stages, and reserve higher-cost strategies for analysis that benefits from them.
+
+## Migration FAQ
+
+### When does my workspace change?
+
+Existing customer migration is planned for the end of January 2027. Coordinate the workspace-specific transition with Hindsight. Until your workspace migrates, the existing bundled full-review charge continues.
+
+### What happens to my allowance?
+
+Each legacy credit converts to 10 new credits. For example, an individual allowance of 500 legacy credits converts to 5,000 new credits. Hindsight will review individual allowances and custom agreements as part of migration.
+
+### Does this establish a new dollar price or overage rate?
+
+This guide explains credit units and consumption. Contact Hindsight to confirm commercial terms, purchases, overages, and any rollover treatment for your agreement.
+
+### Are built-ins included in the per-extractor charge?
+
+Yes. Each completed built-in run costs one new credit. You can disable automatic runs for optional built-ins by removing their triggers. Summary remains required on import and stage changes.
+
+### Can different extractors run at different frequencies?
+
+Yes. Each extractor has independent event triggers and deal conditions. See [triggers and schedules](/platform/explain/extractors#independent-triggers-and-schedules).
+
+### Does moving to Extractors automatically convert billing?
+
+No. Converting legacy analysis configurations and switching a workspace to the new credit model are separate operations. Confirm both with Hindsight during migration.
+
+### What should I review before migration?
+
+1. Inventory existing Custom Answers, Custom Metrics, groups, and default assessments.
+2. Agree on ontology definitions and output fields with Hindsight support.
+3. Review model choices, independent triggers, deal conditions, and required Summary runs.
+4. Estimate usage for your actual workload and confirm your converted allowance.
+5. Review migrated configurations and representative results with Hindsight before expanding automatic runs.
+
+See [legacy configuration conversion](/platform/explain/extractors#migrating-custom-answers-and-custom-metrics), or contact [support@usehindsight.com](mailto:support@usehindsight.com).

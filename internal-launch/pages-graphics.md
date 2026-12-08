@@ -1,0 +1,21 @@
+# Pages launch graphics
+
+Created with the built-in image generation tool using live Chrome screenshots as UI references. Finished graphics use illustrative content instead of customer records.
+
+## Assets
+
+- `images/pages-launch/pages-hero-v2.png`: wide release-page hero; also suitable for email headers.
+- `images/pages-launch/pages-email.png`: supporting email graphic about reusable templates.
+- `images/pages-launch/templates.jpg`: live Templates screenshot.
+
+Raw customer-workspace screenshots are kept under `internal-launch/pages-screenshots/` for internal review only. The standalone viewer was blank during capture; use the working chat preview instead.
+
+## Hero prompt
+
+Revision 2 (built-in image tool): Edit this Hindsight Pages launch hero. Remove the standalone 'Hindsight' wordmark text on the upper left entirely. Remove the entire background Pages/Templates library window, leaving ONLY the single foreground Chat window with the embedded quarterly win/loss review. Recompose the layout for generous balanced spacing: left 36% contains headline 'Introducing Pages' on two lines, amber short rule, and subhead 'Turn research into something worth sharing.'; right 58% contains the ONE chat product window, centered vertically with comfortable outer margins, large enough to read, no overlap with text. Keep the original wide 16:9 canvas, warm off-white background, faint amber dot grid in corners, dark navy elegant serif headline and subhead, amber accents, subtle shadow, and the chat window's existing UI content and illustrated chart. Keep small 'Illustrative content' at lower right. Do not add any new text, panels, cards outside the chat window, logos or decorations. Clean polished spacious editorial product launch graphic.
+
+Use case: ads-marketing. Create a beautiful wide 16:9 launch hero for Hindsight Pages, high resolution, for a B2B product release page. Reference 1 is the actual chat with an embedded HTML page; reference 2 is actual template library. Use them as layout and UI references, recreating clean faithful illustrative product panels; do not copy any customer information, company logos, account names, performance numbers, personal names, chat history. Replace with neutral demo content. Editorial minimal design, warm off-white #f9f8f6, subtle dot grid, dark navy #080F1E type, restrained amber #D97706. Large elegant Fraunces-like serif headline on left exactly 'Introducing Pages'. Subhead exactly 'Turn research into something worth sharing.' Small wordmark text 'Hindsight' above. Main right composition: overlapping polished flat front-facing browser panels with thin light borders and soft realistic shadows, one shows chat prompt 'Create an HTML page for our quarterly win/loss review' and embedded titled 'Quarterly win/loss review' with simple chart and takeaway blocks. Behind, a small library panel labeled 'Pages' with cards 'Win/loss review', 'Deal brief', 'Product insights'. Keep UI legible, visually derived from references, realistic not sci-fi. Tiny 'Illustrative content' label. Plenty of breathing room. No extra slogans, no release status claims, no public sharing claims, no purple gradients.
+
+## Email prompt
+
+Use case: ads-marketing. Create a refined landscape 3:2 email graphic for Hindsight Pages matching a warm editorial B2B software brand. Reference actual template library image for product UI. Warm off-white #f9f8f6 canvas, navy #080F1E typography, amber #D97706 accents, faint dot-grid. Elegant large Fraunces-like serif headline exactly 'One great page. Your next starting point.' Smaller sans text exactly 'Save a layout. Reuse it across reports, briefs, and guides.' A spacious faithful product panel below showing the Pages library with 'Templates' selected and four clean cards labeled 'Win/loss review', 'Deal brief', 'Product insights', 'Your template'; each has a subtle amber template icon and a small 'Preview' button. Small 'Upload template' control in panel header. Thin warm gray borders, rounded cards and soft shadow. Small 'Hindsight / Pages' text brand label top left. Tasteful and crisp with generous margins, no customer information, no invented logos, no fake analytics. Tiny 'Illustrative content' label bottom. This is an illustrative product graphic derived from the screenshot, not an exact capture.

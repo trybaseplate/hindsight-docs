@@ -1,0 +1,69 @@
+---
+title: "Build Agents Around Your Team's Work"
+description: "Turn analyzed deals and trusted context into reusable skills, scheduled work, rep guidance, and saved outputs."
+---
+
+Start with a job your team needs done: explain a recurring loss reason, help a rep answer an objection, or prepare an evidence-backed review. Hindsight's agent can use your analyzed deals and library context to do the research. **Skills** make the procedure reusable; **Workflows** run prompts on a cadence; **Plays** bring guidance to matching deals; **Artifacts** give finished outputs a place to live.
+
+Here is a coherent example: your enablement team wants to understand ROI objections and help reps address them. Each step builds on the previous one. You can also use these capabilities independently.
+
+## 1. Give the agent evidence and guidance
+
+Configure an [objection extractor](/platform/explain/extractors#worked-example-buyer-objections) to capture buyer concerns consistently. Use the structured findings to measure patterns across analyzed deals, then inspect the supporting evidence to understand them.
+
+Add your positioning, approved proof points, and competitor guidance to the [Library](/guides/knowledge-base-setup). Deal evidence tells the agent what happened; library context helps it understand your product and the guidance your team wants to use.
+
+## 2. Make a useful analysis repeatable with a Skill
+
+First, try the task in Chat:
+
+> Analyze unproven ROI objections in our enterprise deals from last quarter. State the eligible deal population and extraction coverage, count distinct deals with the objection, and explain the pattern using cited examples. Separate budget constraints from doubts about value. Recommend what our enablement team should investigate.
+
+Review the answer, refine the instructions, then save the procedure as a **Skill** your team can reuse. Specify the question, sources, checks, and expected output so the agent follows the same method next time.
+
+Read [Skills and Workflows](/guides/recipes) to build reusable agent instructions.
+
+## 3. Use a Workflow for the recurring review
+
+Once the prompt is useful, configure a **Workflow** to run it on the cadence your team needs. For example, ask for a weekly review of newly surfaced objections and the evidence behind them.
+
+A workflow runs a prompt; it can use a Skill but does not require one. Its schedule is separate from extractor triggers: the extractor updates structured findings, while the workflow asks the agent to research and communicate a result.
+
+See [Skills and Workflows](/guides/recipes) for configuration and delivery options.
+
+## 4. Bring approved guidance into competitive enablement
+
+Use the findings to improve the business-case guidance and proof your team keeps in the Library. Configure the competitive enablement agent to draw on those sources when reps ask questions in Slack.
+
+For example, a rep could ask how to respond when a buyer questions the return compared with a named competitor. The agent can use deal evidence and your approved content to ground its response. Review proposed guidance before making it part of your team's materials.
+
+Follow [Competitive Enablement](/quickstart-ci) to connect content, shape instructions, test answers, and deploy to Slack.
+
+## 5. Use Plays when guidance should reach a deal proactively
+
+When your team has a useful guidance motion, define a **Play** using the supported deal filters and enrollment conditions. For example, focus on competitive opportunities in a chosen stage and segment where a business-case discussion needs preparation.
+
+A Play delivers account-specific guidance for qualifying deals. Review the available filters when translating a signal into enrollment criteria; a finding does not automatically create a Play or guarantee that every output field is an enrollment filter.
+
+See [Sales Plays](/guides/plays) for enrollment and guidance setup. Plays is in preview.
+
+## 6. Save finished work in Artifacts
+
+Ask the agent for an HTML report when you want a saved readout your team can revisit:
+
+> Create an HTML page summarizing the ROI objection analysis, with the population, counts, supporting deal evidence, and recommended enablement work.
+
+Find that output in **Artifacts**. Use a [Custom Dashboard](/guides/custom-dashboards) when you need a live quantitative view; save a snapshot when you need a reporting artifact.
+
+Read [Artifacts](/guides/pages) for saved outputs, templates, workspace sharing, and downloads.
+
+## Choose where to start
+
+| Your immediate need | Start here |
+| --- | --- |
+| Consistent signals and measurable patterns across deals | [Deal Analysis](/guides/deal-analysis) |
+| Trusted product and competitor context | [Set Up Library](/guides/knowledge-base-setup) |
+| Repeatable research or recurring reviews | [Skills and Workflows](/guides/recipes) |
+| Answers for reps in Slack | [Competitive Enablement](/quickstart-ci) |
+| Proactive guidance for matching opportunities | [Sales Plays](/guides/plays) |
+| Saved reports, briefs, and templates | [Artifacts](/guides/pages) |

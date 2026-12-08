@@ -1,320 +1,120 @@
 ---
-title: "Hindsight MCP"
-description: "Connect AI assistants to your Hindsight deal data via the Model Context Protocol"
+title: "Connect Hindsight to Your AI Assistant"
+description: "Use your Hindsight deal evidence and competitive knowledge in Claude and other MCP clients."
 ---
 
-## Model Context Protocol (MCP) Integration
+Ask Claude why deals are being lost, prepare for a buyer conversation, or research a competitor using the evidence already in Hindsight. The **Hindsight community connector** brings your workspace's deal data, structured findings, and knowledge base into Claude.
 
-Hindsight exposes its AI agent capabilities through the Model Context Protocol (MCP), allowing AI assistants to directly query your deal data, research competitors, and analyze pipeline metrics.
+## Connect with Claude
 
-**Compatible with:** Claude.ai, Claude Desktop, Claude Code, ChatGPT, Cursor, Cline, and any MCP-compatible client.
-
----
-
-## Setup
-
-<Tabs>
-  <Tab title="Claude Web (Recommended)">
-    ### Connect via Claude.ai
-
-    The easiest way to connect Hindsight is directly through the Claude.ai web app with no API keys or config files required.
-
-    **1. Open the sidebar customization panel**
-
-    Click the customize button in the Claude sidebar on the left.
-
-    ![Open the Claude sidebar](/images/mcp/1_claude_sidebar.png)
-
-    **2. Open Connectors**
-
-    Click the **Connectors** button in the panel that appears.
-
-    ![Click Connectors](/images/mcp/2_claude_connector.png)
-
-    **3. Add a new connector**
-
-    Click the **+** button to add a custom connector.
-
-    ![Click the plus button](/images/mcp/3_claude_plusbutton.png)
-
-    **4. Fill in the Hindsight connector details**
-
-    Set the name to `Hindsight` and the URL to `https://app.usehindsight.com/api/mcp`, then click **Add**.
-
-    ![Fill in connector details](/images/mcp/4_claude_add_modal.png)
-
-    **5. Connect**
-
-    Click **Connect** on the Hindsight connector. If your account belongs to multiple Hindsight organizations, you'll be prompted to select which org to associate with this connection.
-
-    ![Click Connect](/images/mcp/5_connect_button.png)
-
-    That's it — Hindsight is now available in your Claude.ai conversations.
-  </Tab>
-
-  <Tab title="Claude Desktop">
-    <Note>
-      The one-click `hindsight.mcpb` bundle install is deprecated. Connect via HTTP instead by adding Hindsight directly to your Claude Desktop config file:
-    </Note>
-
-    - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-    - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-
-    ```json
-    {
-      "mcpServers": {
-        "hindsight": {
-          "type": "http",
-          "url": "https://app.usehindsight.com/api/mcp",
-          "headers": {
-            "Authorization": "Bearer YOUR_API_KEY"
-          }
-        }
-      }
-    }
-    ```
-
-    Restart Claude Desktop after saving. Generate an API key from **Settings → API Keys** in the Hindsight app.
-
-    ### Claude Code
-
-    Run this command in your terminal:
-
-    ```bash
-    claude mcp add hindsight --transport http https://app.usehindsight.com/api/mcp \
-      --header "Authorization: Bearer YOUR_API_KEY"
-    ```
-
-    Generate an API key from **Settings → API Keys** in the Hindsight app.
-  </Tab>
-
-  <Tab title="OpenAI / ChatGPT">
-    ### ChatGPT Developer Mode
-
-    ChatGPT's MCP support is available in beta via **Developer Mode** on Pro, Plus, Business, Enterprise, and Education accounts.
-
-    **1. Enable Developer Mode**
-
-    Go to **Settings → Apps → Advanced settings → Developer mode** and toggle it on.
-
-    **2. Create a Hindsight app**
-
-    1. Open **ChatGPT Apps settings**
-    2. Click **Create app** (only visible when Developer Mode is enabled)
-    3. Enter `https://app.usehindsight.com/api/mcp` as the MCP server URL
-    4. Set authentication to "OAuth"
-    5. After hitting "Create" you should be directed to a new page to login with your Hindsight account to authenticate
-
-    The app will appear under **Drafts** in your app settings.
-
-    **3. Use Hindsight in a conversation**
-
-    Select **Developer Mode** from the composer's Plus menu, choose the Hindsight app, and start your conversation. For best results, be explicit about which tool to use:
-
-    > "Use the Hindsight app's `search_across_deals` tool to find why we lost deals to Salesforce last quarter."
-
-    For more details, see [OpenAI's Developer Mode documentation](https://developers.openai.com/api/docs/guides/developer-mode).
-  </Tab>
-
-  <Tab title="Direct API">
-    ### HTTP / JSON-RPC
-
-    The Hindsight MCP server is a standard HTTP endpoint. Any HTTP client can call it directly using JSON-RPC 2.0.
-
-    **Endpoint:** `https://app.usehindsight.com/api/mcp`
-
-    **Required headers:**
-    ```
-    Authorization: Bearer YOUR_API_KEY
-    Content-Type: application/json
-    Accept: application/json, text/event-stream
-    ```
-
-    **List available tools:**
-    ```bash
-    curl -X POST https://app.usehindsight.com/api/mcp \
-      -H "Authorization: Bearer YOUR_API_KEY" \
-      -H "Content-Type: application/json" \
-      -H "Accept: application/json, text/event-stream" \
-      -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
-    ```
-
-    **Call a tool:**
-    ```bash
-    curl -X POST https://app.usehindsight.com/api/mcp \
-      -H "Authorization: Bearer YOUR_API_KEY" \
-      -H "Content-Type: application/json" \
-      -H "Accept: application/json, text/event-stream" \
-      -d '{
-        "jsonrpc": "2.0",
-        "id": 2,
-        "method": "tools/call",
-        "params": {
-          "name": "fetch_hindsight_context",
-          "arguments": {}
-        }
-      }'
-    ```
-
-    Each tool's exact arguments are returned by `tools/list` above. `fetch_hindsight_context` takes no arguments and is the usual starting point — it returns the competitors and deal stages the other tools reference. This approach works with any language or framework — no MCP client library required.
-  </Tab>
-</Tabs>
-
----
-
-## Reconnecting after an update
-
-Hindsight MCP moved to OAuth sign-in in [MCP 2.0](/release-notes/mcp-2.0). If you connected against the older preview server, the old connection won't authenticate anymore — you need to reconnect once against the current server. A stale connection typically shows up as a login loop, a `401`/`invalid_token` error, or tools that silently return nothing.
-
-<Warning>
-  Claude has no in-place "reauthenticate" button for a custom connector. To re-sign-in you **remove the old connector and add it again** — editing an existing connector isn't supported. Reconnecting is safe: it doesn't touch your Hindsight data, only the local credential.
-</Warning>
-
-<Tabs>
-  <Tab title="Claude Web / Desktop">
-    **1. Remove the old connector**
-
-    Go to **Customize → Connectors**, find the old **Hindsight** entry, open the **⋯** menu, and click **Remove**.
-
-    **2. Add it again**
-
-    Click **+ → Add custom connector**, set the URL to `https://app.usehindsight.com/api/mcp`, and click **Add**.
-
-    **3. Connect and sign in**
-
-    Click **Connect**. Claude opens your browser to sign in to Hindsight; if you belong to multiple orgs, pick the workspace for this connection.
-
-    **4. Re-check tool permissions**
-
-    With 2.0's direct tool calls, you control which tools are exposed. After reconnecting, confirm the Hindsight tools you want are enabled in the connector's settings.
-  </Tab>
-
-  <Tab title="Manual config (mcp-remote)">
-    Manual setups that use `npx mcp-remote` cache their OAuth tokens on disk, so a fresh sign-in won't happen until you clear that cache. Removing and re-adding the connector in Claude is **not** enough here — clear the cache, then let the flow re-run.
-
-    Quit Claude Desktop / your client first, then delete the cache directory:
-
-    <CodeGroup>
-    ```bash macOS / Linux
-    rm -rf ~/.mcp-auth
-    ```
-
-    ```powershell Windows (PowerShell)
-    Remove-Item -Recurse -Force "$env:USERPROFILE\.mcp-auth"
-    ```
-    </CodeGroup>
-
-    Reopen your client — the next call runs the full OAuth flow and stores fresh tokens.
-
-    <Note>
-      If your manual config uses an **API key** (`Authorization: Bearer YOUR_API_KEY`) rather than OAuth, there's nothing to reauthenticate — just confirm the key is still valid under **Settings → API Keys** in Hindsight and that your config points at `https://app.usehindsight.com/api/mcp`.
-    </Note>
-  </Tab>
-</Tabs>
-
----
-
-## Team & Enterprise workspaces
-
-On Claude **Team** and **Enterprise** plans, individual members usually **cannot** add a custom connector themselves — an **Owner** (or Primary Owner) has to approve it for the organization first. If you don't see an **Add custom connector** option, this is why.
+<Card title="Open Hindsight in Claude" icon="plug" href="https://claude.ai/directory/hindsight">
+  Connect through Claude's directory. No API key or configuration file needed.
+</Card>
 
 <Steps>
-  <Step title="An Owner adds Hindsight org-wide">
-    In Claude, go to **Organization settings → Connectors → Add**, hover **Custom**, and choose **Web**. Enter the URL `https://app.usehindsight.com/api/mcp` and click **Add**. (Leave **Advanced settings** / OAuth Client ID & Secret blank — Hindsight's OAuth is handled per user at connect time.)
+  <Step title="Open the Hindsight connector">
+    Visit [Hindsight in Claude's directory](https://claude.ai/directory/hindsight), review the connector, and choose **Connect**.
   </Step>
-  <Step title="Members connect individually">
-    Once the Owner has added it, each member goes to **Customize → Connectors**, finds the **Hindsight** entry (marked with a **Custom** label), and clicks **Connect** to run their own OAuth sign-in and pick their workspace.
+  <Step title="Sign in and choose your workspace">
+    Sign in with your Hindsight account. Choose the workspace you want Claude to use and review the access request.
+  </Step>
+  <Step title="Ask your first question">
+    Start a conversation with Hindsight enabled and try: “Use Hindsight to summarize our recent competitive losses. State which deals you reviewed and cite the evidence.”
   </Step>
 </Steps>
 
-<Note>
-  Access stays **per user**, not shared. Each member signs in as themselves and only sees the Hindsight org they select — the Owner enabling the connector doesn't grant anyone access to Hindsight data. See the [MCP 2.0 notes](/release-notes/mcp-2.0#oauth-is-now-the-primary-sign-in).
-</Note>
-
-If your organization is on a plan where a member added a preview-era connector before Owner approval was required, that member should **remove** it (**Customize → Connectors → ⋯ → Remove**) and reconnect to the Owner-approved one so everyone is on the same server.
-
-For the authoritative admin steps, see Anthropic's guides on [getting started with custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) and [using connectors](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities).
-
----
-
-## Available Tools
-
-The server exposes the verified deal layer as a focused set of tools, grouped below. Most workflows open with **`fetch_hindsight_context`** to learn the workspace's competitors and deal stages, then branch into the relevant group. For the exact current surface — including parameters — call `tools/list` against the endpoint (see the [Direct API](#direct-api) tab above).
-
-### Context & schema
-
-| Tool | Description |
-|---|---|
-| `fetch_hindsight_context` | Fetch competitors and deal stages needed to use the other tools. Usually the first call. |
-| `pull_schema` | Fetch the CRM field schema for your workspace — field names and types for the deal grid. Use before `create_dataset`. |
-
-### Deals & pipeline
-
-| Tool | Description |
-|---|---|
-| `select_deal` | Filter and list deals by criteria (competitor, stage, amount, date, owner, and more). Pass a conceptual `semantic_query` to rank matches by similarity to a description instead of paging by date. Returns lean rows for fast triage. |
-| `get_deal` | Get full details for specific deals by ID. |
-| `search_comparable_deals` | Find the most comparable historical deals for a source deal, including each matching dimension and score. |
-| `search_across_deals` | Search all deal documents across the entire pipeline. |
-| `search_deal_documents` | Deep search within specific deals. |
-| `pull_full_document` | Fetch full document content by ID when retrieved chunks aren't enough. |
-
-### Competitive intelligence
-
-| Tool | Description |
-|---|---|
-| `search_competitive_assets` | Search battlecards and competitive assets. |
-| `search_competitive_intel` | Search pre-saved competitive intelligence. |
-
-### Knowledge base
-
-| Tool | Description |
-|---|---|
-| `search_knowledge_base` | Search your company's messaging docs, playbooks, and positioning. |
-
-### Live web research
-
-| Tool | Description |
-|---|---|
-| `search_web` | Live web search for competitive and market research. |
-| `scrape_url` | Extract content from a specific URL. |
-| `map_site_urls` | Discover and map the structure of a website. |
-
-### Quantitative analysis
-
-For win-rate, trend, and segment questions over the deal grid.
-
-| Tool | Description |
-|---|---|
-| `create_dataset` | Build a structured dataset from your deal pipeline. |
-| `run_sandbox_dataset_analysis` | Run a user-supplied Python script against a dataset from `create_dataset` in an isolated, network-disabled sandbox, printing the requested aggregate or table and optionally saving up to 3 charts. Replaces the retired `analyze_dealgrid_subset`. |
-
-**Typical flow:** `pull_schema` → `create_dataset` → `run_sandbox_dataset_analysis`.
-
-### Write back
-
-| Tool | Description |
-|---|---|
-| `upload_deal_document` | Attach a document to a deal — pass the text directly or a downloadable file URL (PDF, DOCX, audio, video). |
-| `upload_to_knowledge_base` | Upload your own company's docs, playbooks, case studies, or approved messaging to the knowledge base. |
-| `upload_competitive_intel` | Save competitor pricing, positioning, feature notes, or gathered news to the knowledge base. |
+Use the directory flow for Claude on web or desktop. You do not need to edit a Claude Desktop configuration file. If your client asks for a server address instead, use the [manual connection details](#manual-connection).
 
 <Note>
-Tool availability is role-based. By default, workspace admins can use every tool; managers can use the read tools plus the data-analysis tools; and members can use the read tools. Workspace admins can customize these permissions in **Settings → MCP Tools**.
+On Claude Team or Enterprise, an organization owner may need to enable the connector before members can connect. If the listing offers **Request**, use that or ask your owner. Enabling the connector for the team is separate from authorizing access to a Hindsight account. See [Claude's connector guide](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) for current organization settings.
 </Note>
 
----
+## Try it on a real question
 
-## How It Works
+You can ask in plain language. Start with **“Use Hindsight…”** so the assistant knows where to look.
 
-The tools read from Hindsight's verified deal layer — one cross-referenced record per deal, built server-side by the Analyze Engine. Search and research tools return cited results grounded in your source documents and knowledge base; quantitative tools run structured queries against your exported deal grid and compute the metrics you ask for.
+| You want to… | Try asking… |
+| --- | --- |
+| Understand a recurring objection | “Use Hindsight to analyze ROI objections in enterprise deals last quarter. Give counts from structured data where available, state the population and coverage, then explain the pattern with cited deals.” |
+| Prepare for a deal review | “Use Hindsight to help me prepare for a deal review. Ask which deal, then summarize buyer priorities, unresolved objections, and comparable precedents.” |
+| Handle a competitive question | “Use Hindsight to research our positioning against [competitor]. Use our approved guidance and recent deal evidence, and cite your sources.” |
 
-Because retrieval and verification happen up front, your agent orchestrates clean, cited tools rather than re-deriving context from raw transcripts on every call. See the [Platform Overview](/overview) for how the verified layer is built.
+Hindsight's [Extractors and ontologies](/guides/deal-analysis) prepare reusable findings before you ask. The assistant can start with structured results and retrieve targeted evidence for explanation, reducing repeated source-reading. Quantitative questions should use structured data and state the covered population; a few retrieved examples alone do not establish a pipeline-wide count.
 
----
+## Manual connection
 
-## Authentication
+For a client that supports **remote HTTP MCP**, use:
 
-MCP requests authenticate using your Hindsight API key as a Bearer token. Keys are scoped to your organization — all tools operate on your org's data only.
+```text
+https://app.usehindsight.com/api/mcp
+```
 
-Generate an API key from **Settings → API Keys** in the Hindsight app.
+Choose **OAuth** or browser sign-in when your client supports it, then sign in to Hindsight and select your workspace. A Hindsight API key is an alternative for clients and scripts that use bearer-token authentication.
+
+### ChatGPT and other clients
+
+Add Hindsight through your client's remote MCP or custom-app setup using the server URL above. Where OAuth is supported, complete the Hindsight browser sign-in. Available setup options depend on the client and your organization's settings.
+
+See the client's current instructions, such as [ChatGPT's Developer Mode guide](https://developers.openai.com/api/docs/guides/developer-mode). For clients that require a fixed credential, create a key in [Hindsight → Settings → API keys](https://app.usehindsight.com/settings/keys) and use `Authorization: Bearer YOUR_API_KEY`.
+
+### Claude Code
+
+Add the remote server:
+
+```bash
+claude mcp add --transport http hindsight https://app.usehindsight.com/api/mcp
+```
+
+Then run `/mcp` inside Claude Code and follow the authentication flow. See [Claude Code's MCP guide](https://code.claude.com/docs/en/mcp) for current client instructions and configuration scopes.
+
+## Authentication and workspace access
+
+**OAuth is the easiest path for supported assistants.** Sign in as yourself and select the Hindsight workspace to connect. An API key is only needed if you choose a client or integration that authenticates that way.
+
+Available tools depend on your Hindsight role and workspace settings. API-key connections also depend on the key's scopes. Workspace admins manage role access in **Settings → MCP Tools**. A successful connection does not mean every tool is enabled for your account.
+
+## Troubleshooting
+
+| What you see | What to check |
+| --- | --- |
+| The connector is unavailable to your team | Ask your Claude organization owner to enable Hindsight or approve your request. |
+| Connected, but the assistant does not use Hindsight | Enable Hindsight for the conversation and explicitly start the prompt with “Use Hindsight.” |
+| The wrong workspace's data | Disconnect and reconnect, choosing the intended Hindsight workspace during sign-in. |
+| A sign-in error or expired connection | Use your client's disconnect/reconnect flow and complete a fresh Hindsight sign-in. |
+| A missing or denied tool | Ask a Hindsight workspace admin to check MCP tool permissions. For an API key, also check scopes and expiry. |
+| No results for a question | Check the workspace, deal filters, available sources, and relevant extractor coverage. |
+
+Claude's current [connector troubleshooting guide](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) covers client-side connection issues. If you still need help, contact [Hindsight support](mailto:support@usehindsight.com) with the client, error message, and time of the failure.
+
+## Available tools
+
+The connector includes tools for deal research, competitive knowledge, document evidence, and quantitative analysis. Your assistant can discover their schemas; you do not need to name each tool in your prompts.
+
+For developers and advanced workflows, see the [MCP tool reference](/integrations/mcp-tools). A typical data-analysis sequence is `pull_schema` → `create_dataset` → `run_sandbox_dataset_analysis`.
+
+## Direct API
+
+<Accordion title="Call MCP from a script">
+  Use the same endpoint with a Hindsight API key. For example, list the tools available to that key:
+
+  ```bash
+  curl -X POST https://app.usehindsight.com/api/mcp \
+    -H "Authorization: Bearer YOUR_API_KEY" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json, text/event-stream" \
+    -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+  ```
+
+  Use the returned argument schemas when calling tools. To fetch initial workspace context:
+
+  ```json
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": { "name": "fetch_hindsight_context", "arguments": {} }
+  }
+  ```
+
+  Generate and manage keys in [Settings → API keys](https://app.usehindsight.com/settings/keys). Choose scopes and a lifetime appropriate to the integration. See the [REST API guide](/integrations/api) if you are building against Hindsight's REST endpoints instead of MCP.
+</Accordion>
