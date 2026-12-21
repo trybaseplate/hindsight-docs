@@ -1,112 +1,158 @@
 ---
 title: "Send your own data"
-description: "Sync deals, accounts, and deal documents from your own systems with the REST API"
+description: "Sync accounts, contacts, deals, calls, emails, and notes from your own systems with a script your coding agent writes"
 ---
 
-Use the REST API when your deals live somewhere Hindsight doesn't connect to, or when you want to control what comes in and when. You send records with your own IDs, so you never have to store Hindsight's.
+Use a sync when your deals or conversations live somewhere Hindsight doesn't connect to, or when you want to control what comes in and when. Your coding agent writes one script. You run it once to bring in your history, then on a schedule. The script doesn't use an AI model, so it costs no AI tokens after setup.
 
 ## Set it up with a coding agent
 
 <Steps>
   <Step title="Create an API key">
-    In Hindsight, choose **Send it yourself** during setup, or go to [Settings → API keys](https://app.usehindsight.com/settings/keys). The key needs the `deals:write` and `documents:write` scopes, and its creator must be an admin or manager. Save it as `HINDSIGHT_API_KEY` in your project's environment.
+    In Hindsight, choose **Send it yourself** during setup, or go to [Settings → API keys](https://app.usehindsight.com/settings/keys). The key needs the `sync:write` scope, and its creator must be an admin or manager. Save it as `HINDSIGHT_API_KEY` in your project's environment.
   </Step>
   <Step title="Give your agent the instructions">
     Copy the block below into Claude Code, Cursor, Codex, or another coding agent, in the project that will send your data. It doesn't contain your key.
   </Step>
-  <Step title="Check the first records">
-    The instructions ask the agent to do a dry run, then send one account, one deal, and one document. Check them in Hindsight before you sync the rest.
+  <Step title="Approve the plan and check a sample">
+    The agent shows you which tools it will read and how your stages map to Hindsight's. After you approve, it does a dry run, then sends five deals for you to check.
+  </Step>
+  <Step title="Import your history and set the schedule">
+    Once the sample looks right, the agent imports the last 12 months and schedules the script.
   </Step>
 </Steps>
 
 ````markdown Instructions for your coding agent
-Build a sync that sends our deals, accounts, and deal documents to Hindsight.
+Build a script that syncs our deals, calls, emails, and notes to Hindsight, then schedule it. Use this project's language. The script must not call an AI model.
 
-First, look through this codebase for where deals, accounts, calls, and emails live. If the source, the field mapping, or the schedule is unclear, ask me before writing code.
+## 1. Look, then ask
+Find where our accounts, contacts, deals, calls, and emails live. Check this codebase, the names of its environment variables (never print their values), our warehouse, and any schedulers. Only read from those tools. Never change anything in them.
 
-## Connection
+Then show me a short plan and wait for my approval:
+- Which tool or table each kind of record comes from, and how you'll find what changed since a given time
+- How our deal stages map to Hindsight's. Starting a run returns Hindsight's stages. Don't guess.
+- What you'll leave out, such as meetings with only our own team
+- Where the script will run: a scheduler we already use, or else GitHub Actions in a private repository. A laptop is fine for the first import, but not for the schedule.
+- Any keys I need to create, with read-only access
+
+Everyone in our Hindsight workspace can view what you send. Leave out personal mailboxes unless I say otherwise.
+
+## 2. The API
 - Base URL: https://app.usehindsight.com/api/v1
-- Header on every request: Authorization: Bearer $HINDSIGHT_API_KEY
-- Read the key from the HINDSIGHT_API_KEY environment variable. Never hardcode, log, or commit it, or use it in browser code.
-- The key needs the deals:write and documents:write scopes, and its creator must be an admin or manager.
+- Headers: Authorization: Bearer $HINDSIGHT_API_KEY and Content-Type: application/json
+- Read the key from the HINDSIGHT_API_KEY environment variable. Never hardcode, log, or commit it. It needs the sync:write scope, and its creator must be an admin or manager.
 
-## 1. Accounts: POST /accounts (JSON)
-Creates an account, or updates the one with the same external_id.
+Each sync is one run, with three steps.
+
+**Start: POST /sync/runs**
 ```json
-{"external_id": "acct_123", "name": "Acme", "website_url": "https://acme.com", "primary_domain": "acme.com", "industry": "Software"}
+{"source": "acme-crm", "mode": "incremental", "expected_every_hours": 24}
 ```
-- external_id: our own ID for the account. Always send it.
-- name: required when creating.
-- website_url, primary_domain, industry: optional.
+- source: a name for this script, in lowercase letters, numbers, and hyphens. Always use the same one. Product names such as salesforce or gong are taken, so start with our company's name.
+- mode: dry_run, sample, backfill, or incremental.
+- since: an ISO 8601 date and time with an offset. Required for backfill. Leave it out for incremental.
+- expected_every_hours: how often the script is scheduled. Send it only once the schedule exists.
+- Returns {"run": {"id": "...", "since": "..."}, "deal_stages": ["..."]}. Read our tools from run.since. Hindsight remembers where the last successful sync stopped, so the script stores nothing.
 
-## 2. Deals: POST /deals (JSON)
-Creates a deal, or updates the one with the same external_id.
+**Send: POST /sync/runs/{id}/records**
+Send up to 100 records and 4 MB at a time, in any order. Fill each batch, because requests are limited per minute.
 ```json
-{"external_id": "opp_456", "name": "Acme renewal", "account_external_id": "acct_123", "amount": 48000, "stage": "Qualified", "close_date": "2027-03-31"}
+{"records": [
+  {"type": "account", "external_id": "acct_123", "name": "Acme", "domain": "acme.com", "website_url": "https://acme.com", "industry": "Software"},
+  {"type": "contact", "external_id": "person_9", "email": "dana@acme.com", "name": "Dana Lee", "title": "VP Operations", "account_external_id": "acct_123"},
+  {"type": "deal", "external_id": "opp_456", "name": "Acme renewal", "account_external_id": "acct_123", "stage": "Closed won", "amount": 48000, "opened_at": "2026-09-02", "close_date": "2026-12-12", "owner_email": "rep@example.com", "contact_external_ids": ["person_9"], "website_url": "https://acme.com"},
+  {"type": "call", "external_id": "call_789", "title": "Acme pricing review", "occurred_at": "2026-12-01T17:00:00Z", "duration_seconds": 1800, "participants": [{"email": "dana@acme.com", "name": "Dana Lee"}, {"email": "rep@example.com"}], "text": "Dana: Let's go over pricing.", "url": "https://calls.example.com/789"},
+  {"type": "email", "external_id": "thread_12", "title": "Renewal terms", "occurred_at": "2026-12-03T09:30:00Z", "participants": [{"email": "dana@acme.com"}, {"email": "rep@example.com"}], "text": "From Dana: Can you send the terms?"},
+  {"type": "note", "external_id": "note_5", "title": "Next steps", "occurred_at": "2026-12-04", "text": "Send the final quote.", "account_external_id": "acct_123"}
+]}
 ```
-- external_id: our own ID for the deal. Always send it.
-- name: required when creating.
-- account_external_id: the account must already exist, so send accounts first. Use account_id instead for a Hindsight ID, never both.
-- amount: a whole number, 0 or more. Round decimals.
-- stage: must match a deal stage in our Hindsight workspace, by name or ID. An unknown stage returns 400 with the allowed names in error.details.valid_stages. Show me those and agree on a mapping; don't guess.
-- close_date: YYYY-MM-DD, or an ISO 8601 date and time with an offset.
-- website_url: optional.
-- Creating a deal uses one deal credit. Updating one doesn't.
+Required fields:
+- Every record: type and external_id. account and deal: name. contact: email. call, email, and note: occurred_at and text. call and email: at least one participant.
+- Leave out optional fields you don't have. Unknown fields are refused. A field you leave out stays as it is.
 
-For both: unknown fields are rejected, fields you leave out are unchanged, and null clears an optional field. Success is 201 (created) or 200 (updated) with {"data": {...}, "created": true or false}.
+What to put in them:
+- external_id: the record's own ID in our tool. Never generate one. If two tools could use the same ID for the same type of record, put the tool's name in front.
+- domain: the account's own email domain. With participants' emails, it's how Hindsight files calls and emails under the right deal, so don't write matching code.
+- opened_at and close_date: when the deal opened, and when it closed or should close. Hindsight uses them to choose between an account's deals.
+- occurred_at: when the call or email happened, not when you sent it.
+- text: the full transcript, note, or email thread, up to 1,000,000 characters. Send one email record per thread, and skip records with no text.
+- Optional, only if our tool already stores the link: on a call, email, or note, deal_external_id, account_external_id, or calendar_event_id. On those and on deals, salesforce_opportunity_id or hubspot_deal_id. On accounts, salesforce_account_id or hubspot_company_id.
+- To remove a call, email, or note we deleted: {"type": "call", "external_id": "call_789", "deleted": true}
 
-To change a record that already exists, use PATCH /deals/{external_id}?id_type=external or PATCH /accounts/{external_id}?id_type=external with only the changed fields. URL-encode the ID. Prefer PATCH for deal changes: it also runs any analysis our workspace triggers on stage or field changes, which POST doesn't.
+Returns {"results": [...]} in the same order. Each has a status of created, updated, unchanged, deleted, or failed, and may have:
+- error: {code, message, retryable}. The request succeeds even when some records fail, so check every result.
+- filed_under: deal, account, or unmatched. Unmatched items are kept, and filed when their deal, account, or contact arrives.
+- waiting_for: IDs this record refers to that haven't arrived yet. They're connected when they do.
+- managed_by: a connected CRM owns this record, so its fields weren't changed.
 
-## 3. Documents: POST /deals/documents (multipart/form-data)
-Attaches a call transcript, recording, email, or file to a deal that already exists.
-- file (the file) or file_url (a URL Hindsight can download): exactly one.
-- file_name: required.
-- content_type: required. One of text/plain, text/markdown, application/pdf, the DOCX, PPTX, or XLSX MIME types, audio/mpeg, audio/wav, audio/x-m4a, or video/mp4.
-- external_id: the deal's external_id.
-- source: optional, defaults to api. Also accepts gong, clari, fathom, fireflies, avoma, outreach, gmail, Salesforce, or Hubspot.
-- Let the HTTP client set the multipart Content-Type header and boundary.
-- Each upload adds a new document. Store the IDs of documents already sent so a rerun doesn't upload them twice.
-- Success is 200 with {"document": {"id": "...", "status": "processing"}, "run_id": "..."}. Processing finishes in the background.
+**Finish: POST /sync/runs/{id}/finish**
+```json
+{"status": "succeeded"}
+```
+Send {"status": "failed", "error": "what went wrong"} if you stop early, including when the script crashes. Otherwise the next run is blocked for an hour. A failed run doesn't move the starting point. Returns counts, failures, and next_since.
 
-## Errors
+## 3. Errors
 Errors look like {"error": {"code": "...", "message": "...", "details": {...}}}.
 - 400: fix the request. Don't retry it unchanged.
-- 401 or 403: the key is invalid, expired, or missing a scope or role. Stop and tell me.
-- 402: no active subscription, or out of deal credits. Stop and tell me.
-- 404: the account or deal doesn't exist yet. Send it first.
-- 409: conflict. For "created at the same time", retry once. Otherwise tell me which external_id clashes.
-- 429 with rate_limit_exceeded: wait until X-RateLimit-Reset (Unix milliseconds), then retry. With usage_quota_exceeded, stop and tell me.
-- 5xx: retry accounts and deals with exponential backoff, up to 5 times. For documents, report the failure instead, because a retry may upload a duplicate.
+- 401 or 403: the key is invalid, expired, or missing its scope or role. Stop and tell me.
+- 409 run_active: another run is in progress. Exit. 409 run_closed: start a new run.
+- 413: send a smaller batch.
+- 429 rate_limit_exceeded: wait until X-RateLimit-Reset (Unix milliseconds), then retry.
+- 429 daily_record_limit or daily_run_limit: finish the run as failed, and continue tomorrow (UTC).
+- 5xx or a network error: send the same batch again with exponential backoff, up to 5 times. Sending a record twice never duplicates it.
+- A failed record with retryable true: send it again in the same run. If it still fails, the next run includes it.
+- Any other failed record, such as unknown_stage: report it. Once it's fixed, run --since again, because the next regular run skips it.
+- storage_limit: the workspace is full. Stop and tell me.
 
-## What to build
-1. Send accounts, then deals, then documents.
-2. Make reruns safe: use a stable external_id for every record and sync only what changed since the last successful run.
-3. Add a dry-run mode that prints what it would send.
-4. Log counts of created, updated, skipped, and failed records, with the external_id and error message for each failure.
-5. Do a dry run first, then ask me before sending anything. Start with one account, one deal, and one document, and show me the responses before syncing the rest.
+## 4. The script
+One script with these options:
+- --dry-run: checks records without saving anything
+- --sample: five recently closed deals, with their accounts, contacts, calls, emails, and notes
+- --since <date> and --until <date>: a backfill
+- No option: the regular sync, for everything changed since run.since
 
-Full reference: https://docs.usehindsight.com/integrations/api
+If a tool can filter only by when a call happened, look back 3 extra days, because transcripts arrive late. End by printing how many of each type were created, updated, unchanged, failed, and unmatched. Exit with an error if the run failed.
+
+## 5. Prove it works
+Stop for my approval after each step.
+1. Count what a 12-month import would send, using only our tools. Then run --dry-run --sample and show me the counts and errors. Nothing is saved in a dry run, so calls for new deals show as unmatched. That's expected.
+2. Run --sample. Tell me which deals to check in Hindsight and what didn't match.
+3. Run --since with the date 12 months ago. Importing is free, so include every deal from that period. If there are more records than our daily limit (a daily_record_limit error gives it), split the import by date and run one part a day, up to today. Dry runs count toward the limit too.
+4. Set up the schedule, with our keys in its secret store and only one run at a time. Run it there once and confirm it succeeded.
+
+Full reference: https://docs.usehindsight.com/integrations/sync-your-data
 ````
 
-## How syncing works
+## How a sync works
 
-Send records in this order, because each one refers to the one before it:
+Each sync is one run. Every request needs a key with the `sync:write` scope.
 
 | Step | Endpoint | What it does |
 |------|----------|--------------|
-| 1 | [`POST /accounts`](/api-reference/upsert-account) | Creates an account, or updates the one with the same `external_id` |
-| 2 | [`POST /deals`](/api-reference/upsert-deal) | Creates a deal, or updates the one with the same `external_id` |
-| 3 | [`POST /deals/documents`](/api-reference/upload-deal-document) | Attaches a call, email, or file to a deal |
+| 1 | `POST /sync/runs` | Starts a run, and returns the time to read changes from and your deal stages |
+| 2 | `POST /sync/runs/{id}/records` | Saves up to 100 records or 4 MB, in any order |
+| 3 | `POST /sync/runs/{id}/finish` | Closes the run, and returns its counts and failures |
 
-To change a record you've already sent, use [`PATCH /deals/{id}`](/api-reference/update-deal) or [`PATCH /accounts/{id}`](/api-reference/update-account).
+- **Starting point:** Hindsight remembers where the last successful sync stopped, so your script doesn't store anything.
+- **Reruns:** sending a record again updates it. It never creates a second one.
+- **Matching:** Hindsight files calls, emails, and notes under the right deal or account, using CRM IDs, contacts, and email domains. Anything that doesn't match is kept for 12 months and filed if its deal arrives.
+- **Connected CRMs:** if HubSpot or Salesforce already syncs a deal, a script never changes its fields. Calls and emails can still be added to it.
+- **Visibility:** everyone in your Hindsight workspace can view what you send.
 
-<Note>
-Use `PATCH` for deal changes when you want them to start analysis. It runs the triggers your workspace has set for stage and field changes. Updating a deal with `POST` doesn't.
-</Note>
+## Limits
 
-## Before you start
+Importing deals through a sync doesn't use deal credits.
 
-- **Credits:** creating a deal uses one deal credit. Updating one doesn't.
-- **Stages:** a deal's `stage` must match a deal stage in your workspace, by name or ID. An unknown stage returns `400` with the allowed names in `error.details.valid_stages`.
-- **Documents:** every upload adds a new document, even if you've sent that file before. Keep track of what you've uploaded.
-- **Reruns:** sending the same `external_id` again updates the record instead of creating a second one.
+| | No plan | Essentials | Growth and trial | Enterprise |
+|---|---|---|---|---|
+| Records sent a day | 25,000 | 50,000 | 250,000 | 1,000,000 |
+| Deals kept | 2,000 | 25,000 | 100,000 | 500,000 |
+| Accounts and contacts kept | 10,000 | 250,000 | 1,000,000 | 5,000,000 |
+| Calls, emails, and notes kept | 10,000 | 100,000 | 500,000 | 2,500,000 |
+| Text kept | 1 GB | 10 GB | 50 GB | 250 GB |
+
+Dry runs count toward the daily limit. At a storage limit, records you've already sent still update, and nothing is deleted.
+
+## Send a single update
+
+To create or change one record without a sync, use [`POST /deals`](/api-reference/upsert-deal) and [`POST /accounts`](/api-reference/upsert-account). To attach a file or recording to a deal, use [`POST /deals/documents`](/api-reference/upload-deal-document). These need the `deals:write` and `documents:write` scopes, and creating a deal this way uses one deal credit.
