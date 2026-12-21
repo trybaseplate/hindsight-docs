@@ -1,0 +1,63 @@
+---
+title: 'Send Changes by Webhook'
+openapi: 'POST /sync/webhook'
+---
+
+[Send changes with webhooks](/integrations/sync-your-data#send-changes-with-webhooks) has the setup steps and instructions for a coding agent.
+
+The body is one record, a list of up to 100, or `{"records": [...]}`. Use the same `source` as your sync script, so both update the same records. Add `&dry_run=true` to check records without saving them.
+
+The status covers the whole request. Each record's own result is in `results`, including with a `422` or `503`.
+
+## Records
+
+Every record needs `type` and your own `external_id`. Fields you leave out keep their current values, and unknown fields are refused.
+
+| Type | Also required | Optional |
+|------|---------------|----------|
+| `account` | `name` | `domain`, `website_url`, `industry`, `salesforce_account_id`, `hubspot_company_id` |
+| `contact` | `email` | `name`, `title`, `account_external_id` |
+| `deal` | `name` | `account_external_id`, `stage`, `amount`, `opened_at`, `close_date`, `owner_email`, `contact_external_ids`, `website_url`, `salesforce_opportunity_id`, `hubspot_deal_id` |
+| `call` | `occurred_at`, `text`, `participants` | `duration_seconds`, and the fields below |
+| `email` | `occurred_at`, `text`, `participants` | The fields below |
+| `note` | `occurred_at`, `text` | `participants`, and the fields below |
+
+Calls, emails, and notes can also have `title`, `url`, `tool`, `deal_external_id`, `account_external_id`, `salesforce_opportunity_id`, `hubspot_deal_id`, and `calendar_event_id`. Each participant has an `email`, a `name`, or both. To remove one, send its `type` and `external_id` with `"deleted": true`.
+
+## Errors
+
+| Status | Code | What to do |
+|--------|------|------------|
+| 400 | `bad_request` | Add a valid `source` to the URL, and send at least one record. |
+| 400 | `too_many_sources` | Use the name of an existing source. A workspace can have 20. |
+| 401 | `unauthorized` | The key is missing, invalid, or expired. |
+| 403 | `forbidden` or `insufficient_scope` | The key needs the `sync:write` scope, and its creator must be an admin or manager. |
+| 413 | `payload_too_large` | Send at most 100 records or 4 MB. |
+| 422 | In each result | Every record failed. Fix them, and don't retry them unchanged. |
+| 429 | `daily_record_limit` | Send the rest tomorrow (UTC). [See the limits](/integrations/sync-your-data#limits). |
+| 429 | `rate_limit_exceeded` | Wait until `X-RateLimit-Reset` (Unix milliseconds), then retry. |
+| 503 | In each result | Some records hit a temporary problem. Retry the whole request. |
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://app.usehindsight.com/api/v1/sync/webhook?source=acme-crm" \
+  -H "Authorization: Bearer $HINDSIGHT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"type": "deal", "external_id": "opp_456", "name": "Acme renewal", "account_external_id": "acct_123", "stage": "Closed won", "amount": 48000, "close_date": "2026-12-12"}'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 OK
+{
+  "results": [
+    {
+      "type": "deal",
+      "external_id": "opp_456",
+      "status": "created",
+      "id": "deal_abc123"
+    }
+  ]
+}
+```
+</ResponseExample>

@@ -1,0 +1,54 @@
+---
+title: 'Start a Sync Run'
+openapi: 'POST /sync/runs'
+---
+
+The first of three steps in a sync: start a run, [send records](/api-reference/send-sync-records), then [finish it](/api-reference/finish-sync-run). [Send your own data](/integrations/sync-your-data) explains the whole flow, with instructions for a coding agent.
+
+Read changes in your tools from `run.since`. Hindsight remembers where the last successful sync stopped, so your script doesn't store anything. Before the first one, `since` is a year ago.
+
+| Mode | Use it for |
+|------|------------|
+| `dry_run` | Checking records without saving them |
+| `sample` | A few deals, to check the result in Hindsight |
+| `backfill` | History, from the `since` you send |
+| `incremental` | The regular scheduled sync. The only mode that checks your analysis triggers. |
+
+## Errors
+
+| Status | Code | What to do |
+|--------|------|------------|
+| 400 | `bad_request` | Fix the fields listed in `error.details.issues`. |
+| 400 | `too_many_sources` | Use the name of an existing source. A workspace can have 20. |
+| 401 | `unauthorized` | The key is missing, invalid, or expired. |
+| 403 | `forbidden` or `insufficient_scope` | The key needs the `sync:write` scope, and its creator must be an admin or manager. |
+| 409 | `run_active` | Another run for this source is in progress. It stops blocking after 60 minutes without records. |
+| 429 | `daily_run_limit` | Try again tomorrow (UTC). |
+| 429 | `rate_limit_exceeded` | Wait until `X-RateLimit-Reset` (Unix milliseconds), then retry. |
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://app.usehindsight.com/api/v1/sync/runs" \
+  -H "Authorization: Bearer $HINDSIGHT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"source": "acme-crm", "mode": "incremental"}'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201 Created
+{
+  "run": {
+    "id": "0b7e4c1a-5d7e-4f0a-9a53-3f0f6a1c2d4e",
+    "source": "acme-crm",
+    "mode": "incremental",
+    "since": "2026-12-20T02:00:00+00:00"
+  },
+  "deal_stages": [
+    "Qualified",
+    "Closed won",
+    "Closed lost"
+  ]
+}
+```
+</ResponseExample>
