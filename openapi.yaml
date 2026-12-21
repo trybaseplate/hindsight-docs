@@ -42,6 +42,8 @@ tags:
     description: Read, create, update, and export deals
   - name: Accounts
     description: Create and update accounts
+  - name: Sync
+    description: Sync accounts, contacts, deals, calls, emails, and notes from your own systems
   - name: Documents
     description: Upload and manage documents
   - name: Interviews
@@ -551,6 +553,223 @@ paths:
           $ref: '#/components/responses/RateLimitExceeded'
         '500':
           $ref: '#/components/responses/InternalServerError'
+
+  /sync/runs:
+    post:
+      operationId: startSyncRun
+      summary: Start a sync run
+      description: |
+        Start a run and get the time to read changes from. A source can have one run in progress at a time.
+      tags:
+        - Sync
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartSyncRunRequest'
+            example:
+              source: "acme-crm"
+              mode: "incremental"
+              expected_every_hours: 24
+      responses:
+        '201':
+          description: Run started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartSyncRunResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SyncForbidden'
+        '409':
+          $ref: '#/components/responses/SyncRunConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/SyncLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sync/runs/{id}/records:
+    post:
+      operationId: sendSyncRecords
+      summary: Send records in a sync run
+      description: |
+        Save up to 100 records or 4 MB, in any order. The request succeeds even when some records fail, so check every result.
+        Sending a record again updates it and never creates a second one.
+      tags:
+        - Sync
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The run's ID, returned when you started it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncRecordsRequest'
+            example:
+              records:
+                - type: account
+                  external_id: "acct_123"
+                  name: "Acme"
+                  domain: "acme.com"
+                - type: deal
+                  external_id: "opp_456"
+                  name: "Acme renewal"
+                  account_external_id: "acct_123"
+                  stage: "Closed won"
+                  amount: 48000
+                  close_date: "2026-12-12"
+      responses:
+        '200':
+          description: One result for each record, in the same order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncRecordsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SyncForbidden'
+        '404':
+          $ref: '#/components/responses/SyncRunNotFound'
+        '409':
+          $ref: '#/components/responses/SyncRunConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/SyncLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sync/runs/{id}/finish:
+    post:
+      operationId: finishSyncRun
+      summary: Finish a sync run
+      description: |
+        Close the run and get its counts and failures. Finishing a run again with the same status returns the same answer.
+        A failed run doesn't move the starting point of the next one.
+      tags:
+        - Sync
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The run's ID, returned when you started it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinishSyncRunRequest'
+            example:
+              status: "succeeded"
+      responses:
+        '200':
+          description: Run finished
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinishSyncRunResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SyncForbidden'
+        '404':
+          $ref: '#/components/responses/SyncRunNotFound'
+        '409':
+          $ref: '#/components/responses/SyncRunConflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sync/webhook:
+    post:
+      operationId: sendSyncWebhook
+      summary: Send changes by webhook
+      description: |
+        Save up to 100 records or 4 MB as they change, without starting a run.
+      tags:
+        - Sync
+      parameters:
+        - name: source
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/SyncSource'
+          description: Where the data comes from
+          example: acme-crm
+        - name: dry_run
+          in: query
+          schema:
+            type: boolean
+            default: false
+          description: Check the records without saving them
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncWebhookRequest'
+            example:
+              type: deal
+              external_id: "opp_456"
+              name: "Acme renewal"
+              account_external_id: "acct_123"
+              stage: "Closed won"
+              amount: 48000
+              close_date: "2026-12-12"
+      responses:
+        '200':
+          description: Received. When you send several records, some may still have failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncRecordsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SyncForbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Every record failed and must be fixed. Don't retry it unchanged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncRecordsResponse'
+        '429':
+          $ref: '#/components/responses/SyncLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          description: At least one record hit a temporary problem. Retry the whole request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncRecordsResponse'
 
   /deals/export:
     post:
@@ -1430,6 +1649,618 @@ components:
             updated_at:
               type: [string, 'null']
 
+    SyncSource:
+      type: string
+      description: A name for your script or app, in lowercase letters, numbers, and hyphens. Always use the same one. Names of built-in integrations, such as salesforce and gong, are refused.
+      pattern: '^[a-z0-9][a-z0-9-]{0,63}$'
+
+    StartSyncRunRequest:
+      type: object
+      additionalProperties: false
+      required: [source]
+      properties:
+        source:
+          $ref: '#/components/schemas/SyncSource'
+        mode:
+          type: string
+          enum: [dry_run, sample, backfill, incremental]
+          default: incremental
+          description: Use dry_run to check records without saving, sample for a few deals, backfill for history, and incremental for the regular sync.
+        since:
+          type: string
+          format: date-time
+          description: Read changes from this time. ISO 8601 with an offset. Required for backfill. Leave it out for incremental.
+        expected_every_hours:
+          type: integer
+          description: How often the script is scheduled to run
+          minimum: 1
+          maximum: 720
+      if:
+        required: [mode]
+        properties:
+          mode:
+            const: backfill
+      then:
+        required: [since]
+
+    StartSyncRunResponse:
+      type: object
+      properties:
+        run:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: Use this ID to send records and finish the run
+            source:
+              type: string
+            mode:
+              type: string
+              enum: [dry_run, sample, backfill, incremental]
+            since:
+              type: string
+              format: date-time
+              description: Read changes in your tools from this time
+        deal_stages:
+          type: array
+          items:
+            type: string
+          description: Your workspace's deal stages. Each deal's stage must match one.
+
+    SyncAccount:
+      type: object
+      title: Account
+      additionalProperties: false
+      required: [type, external_id, name]
+      properties:
+        type:
+          type: string
+          const: account
+        external_id:
+          type: string
+          description: The record's own ID in your tool
+          minLength: 1
+          maxLength: 255
+        name:
+          type: string
+          description: Account name
+          minLength: 1
+          maxLength: 255
+        domain:
+          type: [string, 'null']
+          description: The account's own email domain. Used to match calls and emails.
+          maxLength: 255
+        website_url:
+          type: [string, 'null']
+          description: Account website
+          maxLength: 2048
+        industry:
+          type: [string, 'null']
+          description: Industry
+          maxLength: 255
+        salesforce_account_id:
+          type: string
+          description: Salesforce account ID
+          minLength: 1
+          maxLength: 255
+        hubspot_company_id:
+          type: string
+          description: HubSpot company ID
+          minLength: 1
+          maxLength: 255
+
+    SyncContact:
+      type: object
+      title: Contact
+      additionalProperties: false
+      required: [type, external_id, email]
+      properties:
+        type:
+          type: string
+          const: contact
+        external_id:
+          type: string
+          description: The record's own ID in your tool
+          minLength: 1
+          maxLength: 255
+        email:
+          type: string
+          description: Email address
+          format: email
+          maxLength: 320
+        name:
+          type: [string, 'null']
+          description: Full name
+          maxLength: 255
+        title:
+          type: [string, 'null']
+          description: Job title
+          maxLength: 255
+        account_external_id:
+          type: string
+          description: Your ID for the contact's account. It can arrive later.
+          minLength: 1
+          maxLength: 255
+
+    SyncDeal:
+      type: object
+      title: Deal
+      additionalProperties: false
+      required: [type, external_id, name]
+      properties:
+        type:
+          type: string
+          const: deal
+        external_id:
+          type: string
+          description: The record's own ID in your tool
+          minLength: 1
+          maxLength: 255
+        name:
+          type: string
+          description: Deal name
+          minLength: 1
+          maxLength: 255
+        account_external_id:
+          type: string
+          description: Your ID for the deal's account. It can arrive later.
+          minLength: 1
+          maxLength: 255
+        stage:
+          type: string
+          description: Name or ID of a deal stage in your workspace
+          minLength: 1
+          maxLength: 255
+        amount:
+          type: [number, 'null']
+          description: Deal amount
+          minimum: 0
+        opened_at:
+          type: string
+          description: When the deal opened. YYYY-MM-DD, or an ISO 8601 date and time with an offset.
+        close_date:
+          type: [string, 'null']
+          description: When it closed or should close. YYYY-MM-DD, or an ISO 8601 date and time with an offset.
+        owner_email:
+          type: string
+          description: The owner's email in Hindsight
+          format: email
+          maxLength: 320
+        contact_external_ids:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+          description: Your IDs for the deal's contacts. They can arrive later.
+        website_url:
+          type: [string, 'null']
+          description: Customer website
+          maxLength: 2048
+        salesforce_opportunity_id:
+          type: string
+          description: Salesforce opportunity ID
+          minLength: 1
+          maxLength: 255
+        hubspot_deal_id:
+          type: string
+          description: HubSpot deal ID
+          minLength: 1
+          maxLength: 255
+
+    SyncParticipant:
+      type: object
+      additionalProperties: false
+      description: Send an email, a name, or both.
+      properties:
+        email:
+          type: string
+          description: Email address. Used to match the deal or account.
+          format: email
+          maxLength: 320
+        name:
+          type: string
+          description: Full name
+          maxLength: 255
+      anyOf:
+        - required: [email]
+        - required: [name]
+
+    SyncCall:
+      type: object
+      title: Call
+      additionalProperties: false
+      required: [type, external_id, occurred_at, text, participants]
+      properties:
+        type:
+          type: string
+          const: call
+        external_id:
+          type: string
+          description: The record's own ID in your tool
+          minLength: 1
+          maxLength: 255
+        title:
+          type: [string, 'null']
+          description: Title or subject
+          maxLength: 500
+        occurred_at:
+          type: string
+          description: When it happened. YYYY-MM-DD, or an ISO 8601 date and time with an offset.
+        text:
+          type: string
+          description: The full transcript, email thread, or note
+          minLength: 1
+          maxLength: 1000000
+        participants:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/SyncParticipant'
+        duration_seconds:
+          type: integer
+          description: Length in seconds
+          minimum: 0
+          maximum: 604800
+        url:
+          type: [string, 'null']
+          description: Link to it in your tool. Must start with http or https.
+          format: uri
+          pattern: '^https?://'
+          maxLength: 2048
+        tool:
+          type: [string, 'null']
+          description: The tool it came from, such as gong or zoom, so Hindsight can show its logo
+          minLength: 1
+          maxLength: 64
+        deal_external_id:
+          type: string
+          description: Your ID for its deal, if your tool stores the link
+          minLength: 1
+          maxLength: 255
+        account_external_id:
+          type: string
+          description: Your ID for its account, if your tool stores the link
+          minLength: 1
+          maxLength: 255
+        salesforce_opportunity_id:
+          type: string
+          description: The deal's Salesforce opportunity ID
+          minLength: 1
+          maxLength: 255
+        hubspot_deal_id:
+          type: string
+          description: The deal's HubSpot deal ID
+          minLength: 1
+          maxLength: 255
+        calendar_event_id:
+          type: string
+          description: ID of the calendar event it belongs to
+          minLength: 1
+          maxLength: 1024
+
+    SyncEmail:
+      type: object
+      title: Email
+      additionalProperties: false
+      required: [type, external_id, occurred_at, text, participants]
+      properties:
+        type:
+          type: string
+          const: email
+        external_id:
+          type: string
+          description: The record's own ID in your tool
+          minLength: 1
+          maxLength: 255
+        title:
+          type: [string, 'null']
+          description: Title or subject
+          maxLength: 500
+        occurred_at:
+          type: string
+          description: When it happened. YYYY-MM-DD, or an ISO 8601 date and time with an offset.
+        text:
+          type: string
+          description: The full transcript, email thread, or note
+          minLength: 1
+          maxLength: 1000000
+        participants:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/SyncParticipant'
+        url:
+          type: [string, 'null']
+          description: Link to it in your tool. Must start with http or https.
+          format: uri
+          pattern: '^https?://'
+          maxLength: 2048
+        tool:
+          type: [string, 'null']
+          description: The tool it came from, such as gong or zoom, so Hindsight can show its logo
+          minLength: 1
+          maxLength: 64
+        deal_external_id:
+          type: string
+          description: Your ID for its deal, if your tool stores the link
+          minLength: 1
+          maxLength: 255
+        account_external_id:
+          type: string
+          description: Your ID for its account, if your tool stores the link
+          minLength: 1
+          maxLength: 255
+        salesforce_opportunity_id:
+          type: string
+          description: The deal's Salesforce opportunity ID
+          minLength: 1
+          maxLength: 255
+        hubspot_deal_id:
+          type: string
+          description: The deal's HubSpot deal ID
+          minLength: 1
+          maxLength: 255
+        calendar_event_id:
+          type: string
+          description: ID of the calendar event it belongs to
+          minLength: 1
+          maxLength: 1024
+
+    SyncNote:
+      type: object
+      title: Note
+      additionalProperties: false
+      required: [type, external_id, occurred_at, text]
+      properties:
+        type:
+          type: string
+          const: note
+        external_id:
+          type: string
+          description: The record's own ID in your tool
+          minLength: 1
+          maxLength: 255
+        title:
+          type: [string, 'null']
+          description: Title or subject
+          maxLength: 500
+        occurred_at:
+          type: string
+          description: When it happened. YYYY-MM-DD, or an ISO 8601 date and time with an offset.
+        text:
+          type: string
+          description: The full transcript, email thread, or note
+          minLength: 1
+          maxLength: 1000000
+        participants:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/SyncParticipant'
+        url:
+          type: [string, 'null']
+          description: Link to it in your tool. Must start with http or https.
+          format: uri
+          pattern: '^https?://'
+          maxLength: 2048
+        tool:
+          type: [string, 'null']
+          description: The tool it came from, such as gong or zoom, so Hindsight can show its logo
+          minLength: 1
+          maxLength: 64
+        deal_external_id:
+          type: string
+          description: Your ID for its deal, if your tool stores the link
+          minLength: 1
+          maxLength: 255
+        account_external_id:
+          type: string
+          description: Your ID for its account, if your tool stores the link
+          minLength: 1
+          maxLength: 255
+        salesforce_opportunity_id:
+          type: string
+          description: The deal's Salesforce opportunity ID
+          minLength: 1
+          maxLength: 255
+        hubspot_deal_id:
+          type: string
+          description: The deal's HubSpot deal ID
+          minLength: 1
+          maxLength: 255
+        calendar_event_id:
+          type: string
+          description: ID of the calendar event it belongs to
+          minLength: 1
+          maxLength: 1024
+
+    SyncDeletion:
+      type: object
+      title: Deleted call, email, or note
+      additionalProperties: false
+      required: [type, external_id, deleted]
+      properties:
+        type:
+          type: string
+          enum: [call, email, note]
+        external_id:
+          type: string
+          description: The record's own ID in your tool
+          minLength: 1
+          maxLength: 255
+        deleted:
+          type: boolean
+          const: true
+          description: Removes the call, email, or note from Hindsight
+
+    SyncRecord:
+      description: One record. Fields you leave out keep their current values, and unknown fields are refused.
+      oneOf:
+        - $ref: '#/components/schemas/SyncDeal'
+        - $ref: '#/components/schemas/SyncAccount'
+        - $ref: '#/components/schemas/SyncContact'
+        - $ref: '#/components/schemas/SyncCall'
+        - $ref: '#/components/schemas/SyncEmail'
+        - $ref: '#/components/schemas/SyncNote'
+        - $ref: '#/components/schemas/SyncDeletion'
+
+    SyncRecordsRequest:
+      type: object
+      title: Records
+      additionalProperties: false
+      required: [records]
+      properties:
+        records:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/SyncRecord'
+
+    SyncWebhookRequest:
+      oneOf:
+        - $ref: '#/components/schemas/SyncRecord'
+        - type: array
+          title: List of records
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/SyncRecord'
+        - $ref: '#/components/schemas/SyncRecordsRequest'
+
+    SyncRecordResult:
+      type: object
+      required: [type, external_id, status]
+      properties:
+        type:
+          type: [string, 'null']
+        external_id:
+          type: [string, 'null']
+          description: Your ID, or null if the record didn't have a valid one
+        status:
+          type: string
+          enum: [created, updated, unchanged, deleted, failed]
+        id:
+          type: string
+          description: Hindsight's ID. Left out when a dry run would create the record.
+        managed_by:
+          type: string
+          enum: [salesforce, hubspot]
+          description: A connected CRM owns this record, so its fields weren't changed
+        waiting_for:
+          type: array
+          items:
+            type: string
+          description: IDs this record refers to that haven't arrived yet. They're connected when they do.
+        filed_under:
+          type: string
+          enum: [deal, account, unmatched]
+          description: Where a call, email, or note was filed. Unmatched items are filed later if their deal, account, or contact arrives.
+        match_method:
+          type: string
+          description: What decided where it was filed, such as provided, crm_opportunity, calendar_event, participant_domain, or contact
+        removed_in_hindsight:
+          type: boolean
+          description: Someone deleted this call, email, or note in Hindsight, so it wasn't added again
+        error:
+          type: object
+          required: [code, message, retryable]
+          properties:
+            code:
+              type: string
+              description: Such as invalid_record, unknown_stage, storage_limit, or internal_error
+            message:
+              type: string
+            retryable:
+              type: boolean
+              description: Whether sending the same record again may work
+
+    SyncRecordsResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          description: One result for each record, in the order you sent them
+          items:
+            $ref: '#/components/schemas/SyncRecordResult'
+
+    FinishSyncRunRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [succeeded, failed]
+        error:
+          type: string
+          description: What went wrong, for a failed run
+          maxLength: 2000
+
+    FinishSyncRunResponse:
+      type: object
+      properties:
+        run:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            source:
+              type: string
+            mode:
+              type: string
+            status:
+              type: string
+              enum: [succeeded, failed]
+            started_at:
+              type: string
+              format: date-time
+            finished_at:
+              type: string
+              format: date-time
+        counts:
+          type: object
+          description: How many of each type were created, updated, unchanged, deleted, or failed
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: integer
+        failures:
+          type: object
+          properties:
+            total:
+              type: integer
+            will_retry:
+              type: integer
+              description: How many failed for a reason that may pass. The next run's starting point doesn't move, so it includes them.
+            records:
+              type: array
+              description: The first 100 failures
+              items:
+                type: object
+                properties:
+                  record_type:
+                    type: string
+                  external_id:
+                    type: string
+                  code:
+                    type: string
+                  message:
+                    type: string
+                  retryable:
+                    type: boolean
+        next_since:
+          type: [string, 'null']
+          format: date-time
+          description: Where the next incremental run starts, or null if no backfill or incremental sync has succeeded yet
+
     ExportDealsRequest:
       type: object
       required:
@@ -2012,6 +2843,62 @@ components:
               code: "insufficient_scope"
               message: "This API key is not scoped for this action."
               required_scopes: ["deals:write"]
+
+    SyncForbidden:
+      description: The key lacks the sync:write scope, or its creator isn't an admin or manager
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "insufficient_scope"
+              message: "This API key is not scoped for this action."
+              required_scopes: ["sync:write"]
+
+    SyncRunNotFound:
+      description: The run was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "not_found"
+              message: "Sync run not found"
+
+    SyncRunConflict:
+      description: Another run is in progress (run_active), or this run is already closed (run_closed)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "run_active"
+              message: "Another acme-crm run is in progress. It stops blocking after 60 minutes without records."
+
+    PayloadTooLarge:
+      description: More than 100 records or 4 MB in one request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "payload_too_large"
+              message: "Send at most 100 records in one request."
+
+    SyncLimitExceeded:
+      description: A rate limit (rate_limit_exceeded) or daily limit (daily_record_limit or daily_run_limit) was reached. Daily limits reset at midnight UTC.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "daily_record_limit"
+              message: "This workspace can sync 50,000 records a day. Send the rest tomorrow (UTC)."
 
     PaymentRequired:
       description: No active subscription, or not enough deal credits

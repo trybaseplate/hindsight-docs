@@ -79,6 +79,10 @@
         "pages": [
           "integrations/api",
           "integrations/sync-your-data",
+          "api-reference/start-sync-run",
+          "api-reference/send-sync-records",
+          "api-reference/finish-sync-run",
+          "api-reference/send-sync-webhook",
           "api-reference/responses",
           "api-reference/select-deal",
           "api-reference/get-deals",

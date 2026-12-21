@@ -142,9 +142,9 @@ Each sync is one run. Every request needs a key with the `sync:write` scope.
 
 | Step | Endpoint | What it does |
 |------|----------|--------------|
-| 1 | `POST /sync/runs` | Starts a run, and returns the time to read changes from and your deal stages |
-| 2 | `POST /sync/runs/{id}/records` | Saves up to 100 records or 4 MB, in any order |
-| 3 | `POST /sync/runs/{id}/finish` | Closes the run, and returns its counts and failures |
+| 1 | [`POST /sync/runs`](/api-reference/start-sync-run) | Starts a run, and returns the time to read changes from and your deal stages |
+| 2 | [`POST /sync/runs/{id}/records`](/api-reference/send-sync-records) | Saves up to 100 records or 4 MB, in any order |
+| 3 | [`POST /sync/runs/{id}/finish`](/api-reference/finish-sync-run) | Closes the run, and returns its counts and failures |
 
 - **Starting point:** Hindsight remembers where the last successful sync stopped, so your script doesn't store anything.
 - **Reruns:** sending a record again updates it. It never creates a second one.
@@ -256,7 +256,7 @@ curl -X POST "https://app.usehindsight.com/api/v1/sync/webhook?source=acme-crm&d
   -d '{"type": "deal", "external_id": "opp_456", "name": "Acme renewal", "amount": 48000}'
 ```
 
-The body can be one record, a list of up to 100, or `{"records": [...]}`, up to 4 MB.
+The body can be one record, a list of up to 100, or `{"records": [...]}`, up to 4 MB. See every field in the [webhook reference](/api-reference/send-sync-webhook).
 
 ### Responses
 
