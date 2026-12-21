@@ -41,6 +41,7 @@ Scopes can only reduce access. They never grant access beyond the creator's curr
 | Scope | Allows |
 | --- | --- |
 | `deals:read` | Read deals, deal schema, datasets, and comparable-deal data |
+| `deals:write` | Create and update deals and accounts. The key's creator must be an admin or manager. |
 | `documents:read` | Search and retrieve deal documents |
 | `competitive_intel:read` | Search competitive assets/intel and use related web research tools |
 | `knowledge_base:read` | Search company messaging and knowledge-base documents |
@@ -168,6 +169,20 @@ For a client-side AI assistant that should choose and sequence tools itself, use
 
 ---
 
+## Deals and accounts
+
+Create and update deals and accounts from your own systems, using your own IDs. [Send your own data](/integrations/sync-your-data) has instructions you can paste into a coding agent.
+
+| Endpoint | Use it for |
+|----------|------------|
+| [`POST /accounts`](/api-reference/upsert-account) | Creating an account, or updating the one with the same `external_id` |
+| [`PATCH /accounts/{id}`](/api-reference/update-account) | Updating an account you've already sent |
+| [`POST /deals`](/api-reference/upsert-deal) | Creating a deal, or updating the one with the same `external_id` |
+| [`PATCH /deals/{id}`](/api-reference/update-deal) | Updating a deal, and running your workspace's analysis triggers |
+| [`GET /deals`](/api-reference/get-deals) | Reading deals with filters and pagination |
+
+---
+
 ## Document Upload API
 
 Upload documents to your Hindsight knowledge base or associate them with specific deals.
@@ -257,10 +272,11 @@ source=gong
 | `deal_id` | string | Yes** | Hindsight deal ID |
 | `salesforce_id` | string | Yes** | Salesforce Opportunity ID |
 | `hubspot_id` | string | Yes** | HubSpot Deal ID |
+| `external_id` | string | Yes** | Your own deal ID, set through [`POST /deals`](/api-reference/upsert-deal) |
 | `source` | string | No | Source application: `"gong"`, `"clari"`, `"fathom"`, `"fireflies"`, `"avoma"`, `"outreach"`, `"gmail"`, `"Salesforce"`, `"Hubspot"`, `"api"` |
 
 *Either `file_url` or `file` is required  
-**One of `deal_id`, `salesforce_id`, or `hubspot_id` is required
+**One of `deal_id`, `salesforce_id`, `hubspot_id`, or `external_id` is required
 
 #### Supported File Types
 

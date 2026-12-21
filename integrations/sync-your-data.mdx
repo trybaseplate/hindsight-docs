@@ -1,0 +1,112 @@
+---
+title: "Send your own data"
+description: "Sync deals, accounts, and deal documents from your own systems with the REST API"
+---
+
+Use the REST API when your deals live somewhere Hindsight doesn't connect to, or when you want to control what comes in and when. You send records with your own IDs, so you never have to store Hindsight's.
+
+## Set it up with a coding agent
+
+<Steps>
+  <Step title="Create an API key">
+    In Hindsight, choose **Send it yourself** during setup, or go to [Settings → API keys](https://app.usehindsight.com/settings/keys). The key needs the `deals:write` and `documents:write` scopes, and its creator must be an admin or manager. Save it as `HINDSIGHT_API_KEY` in your project's environment.
+  </Step>
+  <Step title="Give your agent the instructions">
+    Copy the block below into Claude Code, Cursor, Codex, or another coding agent, in the project that will send your data. It doesn't contain your key.
+  </Step>
+  <Step title="Check the first records">
+    The instructions ask the agent to do a dry run, then send one account, one deal, and one document. Check them in Hindsight before you sync the rest.
+  </Step>
+</Steps>
+
+````markdown Instructions for your coding agent
+Build a sync that sends our deals, accounts, and deal documents to Hindsight.
+
+First, look through this codebase for where deals, accounts, calls, and emails live. If the source, the field mapping, or the schedule is unclear, ask me before writing code.
+
+## Connection
+- Base URL: https://app.usehindsight.com/api/v1
+- Header on every request: Authorization: Bearer $HINDSIGHT_API_KEY
+- Read the key from the HINDSIGHT_API_KEY environment variable. Never hardcode, log, or commit it, or use it in browser code.
+- The key needs the deals:write and documents:write scopes, and its creator must be an admin or manager.
+
+## 1. Accounts: POST /accounts (JSON)
+Creates an account, or updates the one with the same external_id.
+```json
+{"external_id": "acct_123", "name": "Acme", "website_url": "https://acme.com", "primary_domain": "acme.com", "industry": "Software"}
+```
+- external_id: our own ID for the account. Always send it.
+- name: required when creating.
+- website_url, primary_domain, industry: optional.
+
+## 2. Deals: POST /deals (JSON)
+Creates a deal, or updates the one with the same external_id.
+```json
+{"external_id": "opp_456", "name": "Acme renewal", "account_external_id": "acct_123", "amount": 48000, "stage": "Qualified", "close_date": "2027-03-31"}
+```
+- external_id: our own ID for the deal. Always send it.
+- name: required when creating.
+- account_external_id: the account must already exist, so send accounts first. Use account_id instead for a Hindsight ID, never both.
+- amount: a whole number, 0 or more. Round decimals.
+- stage: must match a deal stage in our Hindsight workspace, by name or ID. An unknown stage returns 400 with the allowed names in error.details.valid_stages. Show me those and agree on a mapping; don't guess.
+- close_date: YYYY-MM-DD, or an ISO 8601 date and time with an offset.
+- website_url: optional.
+- Creating a deal uses one deal credit. Updating one doesn't.
+
+For both: unknown fields are rejected, fields you leave out are unchanged, and null clears an optional field. Success is 201 (created) or 200 (updated) with {"data": {...}, "created": true or false}.
+
+To change a record that already exists, use PATCH /deals/{external_id}?id_type=external or PATCH /accounts/{external_id}?id_type=external with only the changed fields. URL-encode the ID. Prefer PATCH for deal changes: it also runs any analysis our workspace triggers on stage or field changes, which POST doesn't.
+
+## 3. Documents: POST /deals/documents (multipart/form-data)
+Attaches a call transcript, recording, email, or file to a deal that already exists.
+- file (the file) or file_url (a URL Hindsight can download): exactly one.
+- file_name: required.
+- content_type: required. One of text/plain, text/markdown, application/pdf, the DOCX, PPTX, or XLSX MIME types, audio/mpeg, audio/wav, audio/x-m4a, or video/mp4.
+- external_id: the deal's external_id.
+- source: optional, defaults to api. Also accepts gong, clari, fathom, fireflies, avoma, outreach, gmail, Salesforce, or Hubspot.
+- Let the HTTP client set the multipart Content-Type header and boundary.
+- Each upload adds a new document. Store the IDs of documents already sent so a rerun doesn't upload them twice.
+- Success is 200 with {"document": {"id": "...", "status": "processing"}, "run_id": "..."}. Processing finishes in the background.
+
+## Errors
+Errors look like {"error": {"code": "...", "message": "...", "details": {...}}}.
+- 400: fix the request. Don't retry it unchanged.
+- 401 or 403: the key is invalid, expired, or missing a scope or role. Stop and tell me.
+- 402: no active subscription, or out of deal credits. Stop and tell me.
+- 404: the account or deal doesn't exist yet. Send it first.
+- 409: conflict. For "created at the same time", retry once. Otherwise tell me which external_id clashes.
+- 429 with rate_limit_exceeded: wait until X-RateLimit-Reset (Unix milliseconds), then retry. With usage_quota_exceeded, stop and tell me.
+- 5xx: retry accounts and deals with exponential backoff, up to 5 times. For documents, report the failure instead, because a retry may upload a duplicate.
+
+## What to build
+1. Send accounts, then deals, then documents.
+2. Make reruns safe: use a stable external_id for every record and sync only what changed since the last successful run.
+3. Add a dry-run mode that prints what it would send.
+4. Log counts of created, updated, skipped, and failed records, with the external_id and error message for each failure.
+5. Do a dry run first, then ask me before sending anything. Start with one account, one deal, and one document, and show me the responses before syncing the rest.
+
+Full reference: https://docs.usehindsight.com/integrations/api
+````
+
+## How syncing works
+
+Send records in this order, because each one refers to the one before it:
+
+| Step | Endpoint | What it does |
+|------|----------|--------------|
+| 1 | [`POST /accounts`](/api-reference/upsert-account) | Creates an account, or updates the one with the same `external_id` |
+| 2 | [`POST /deals`](/api-reference/upsert-deal) | Creates a deal, or updates the one with the same `external_id` |
+| 3 | [`POST /deals/documents`](/api-reference/upload-deal-document) | Attaches a call, email, or file to a deal |
+
+To change a record you've already sent, use [`PATCH /deals/{id}`](/api-reference/update-deal) or [`PATCH /accounts/{id}`](/api-reference/update-account).
+
+<Note>
+Use `PATCH` for deal changes when you want them to start analysis. It runs the triggers your workspace has set for stage and field changes. Updating a deal with `POST` doesn't.
+</Note>
+
+## Before you start
+
+- **Credits:** creating a deal uses one deal credit. Updating one doesn't.
+- **Stages:** a deal's `stage` must match a deal stage in your workspace, by name or ID. An unknown stage returns `400` with the allowed names in `error.details.valid_stages`.
+- **Documents:** every upload adds a new document, even if you've sent that file before. Keep track of what you've uploaded.
+- **Reruns:** sending the same `external_id` again updates the record instead of creating a second one.

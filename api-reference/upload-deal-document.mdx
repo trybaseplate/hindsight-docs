@@ -19,8 +19,10 @@ Request fields (multipart/form-data):
   deal_id: string — Hindsight deal ID
   salesforce_id: string — Salesforce Opportunity ID
   hubspot_id: string — HubSpot Deal ID
+  external_id: string — your own deal ID, set through POST /deals
   source: gong | clari | fathom | fireflies | avoma | outreach | gmail | Salesforce | Hubspot | api
-Provide exactly one of: deal_id, salesforce_id, or hubspot_id.
+Provide one of: deal_id, salesforce_id, hubspot_id, or external_id.
+Send multipart/form-data, not JSON. Each upload adds a new document.
 
 200 Response:
 {
@@ -41,13 +43,14 @@ Rate limits: Organization-wide and per-API-key limits apply. Uploads may consume
 
 ## Deal Identification
 
-You can identify the deal using one of three methods:
+You can identify the deal using one of four IDs:
 
 | Parameter | Description |
 |-----------|-------------|
 | `deal_id` | Hindsight's internal deal ID |
 | `salesforce_id` | Salesforce Opportunity ID (e.g., `006xxxxxxxxxxxx`) |
 | `hubspot_id` | HubSpot Deal ID |
+| `external_id` | Your own deal ID, set through [`POST /deals`](/api-reference/upsert-deal) |
 
 ## Source Options
 
@@ -74,61 +77,64 @@ The `source` field determines the icon displayed and helps with document organiz
 | Audio | MP3, WAV, M4A | Automatically transcribed via Whisper |
 | Video | MP4 | Automatically transcribed via Whisper |
 
+<Note>
+Send this request as `multipart/form-data`, not JSON, even when you use `file_url`. Every upload adds a new document, so keep track of what you've already sent.
+</Note>
+
 <RequestExample>
 ```bash cURL
 curl -X POST https://app.usehindsight.com/api/v1/deals/documents \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "file_name": "Discovery Call Recording.mp3",
-    "file_url": "https://example.com/recording.mp3",
-    "content_type": "audio/mpeg",
-    "salesforce_id": "006xxxxxxxxxxxx",
-    "source": "gong"
-  }'
+  -H "Authorization: Bearer $HINDSIGHT_API_KEY" \
+  -F "file=@/path/to/transcript.txt" \
+  -F "file_name=Discovery call.txt" \
+  -F "content_type=text/plain" \
+  -F "external_id=opp_456"
+```
+
+```bash cURL (from a URL)
+curl -X POST https://app.usehindsight.com/api/v1/deals/documents \
+  -H "Authorization: Bearer $HINDSIGHT_API_KEY" \
+  -F "file_url=https://example.com/recording.mp3" \
+  -F "file_name=Discovery call.mp3" \
+  -F "content_type=audio/mpeg" \
+  -F "salesforce_id=006xxxxxxxxxxxx" \
+  -F "source=gong"
 ```
 
 ```javascript Node.js
+import { readFile } from 'node:fs/promises';
+
+const form = new FormData();
+form.append('file', new Blob([await readFile('transcript.txt')], { type: 'text/plain' }), 'transcript.txt');
+form.append('file_name', 'Discovery call.txt');
+form.append('content_type', 'text/plain');
+form.append('external_id', 'opp_456');
+
+// Don't set Content-Type yourself. fetch adds it with the form boundary.
 const response = await fetch('https://app.usehindsight.com/api/v1/deals/documents', {
   method: 'POST',
-  headers: {
-    'Authorization': `Bearer ${API_KEY}`,
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    file_name: 'Discovery Call Recording.mp3',
-    file_url: 'https://example.com/recording.mp3',
-    content_type: 'audio/mpeg',
-    salesforce_id: '006xxxxxxxxxxxx',
-    source: 'gong'
-  })
+  headers: { 'Authorization': `Bearer ${process.env.HINDSIGHT_API_KEY}` },
+  body: form,
 });
-
-const data = await response.json();
-console.log(`Document uploaded: ${data.document.id}`);
-console.log(`Processing run: ${data.run_id}`);
+const { document, run_id } = await response.json();
 ```
 
 ```python Python
+import os
 import requests
 
-response = requests.post(
-    'https://app.usehindsight.com/api/v1/deals/documents',
-    headers={
-        'Authorization': f'Bearer {API_KEY}',
-        'Content-Type': 'application/json'
-    },
-    json={
-        'file_name': 'Discovery Call Recording.mp3',
-        'file_url': 'https://example.com/recording.mp3',
-        'content_type': 'audio/mpeg',
-        'salesforce_id': '006xxxxxxxxxxxx',
-        'source': 'gong'
-    }
-)
-
-data = response.json()
-print(f"Document uploaded: {data['document']['id']}")
-print(f"Processing run: {data['run_id']}")
+with open('transcript.txt', 'rb') as file:
+    response = requests.post(
+        'https://app.usehindsight.com/api/v1/deals/documents',
+        headers={'Authorization': f"Bearer {os.environ['HINDSIGHT_API_KEY']}"},
+        files={'file': file},
+        data={
+            'file_name': 'Discovery call.txt',
+            'content_type': 'text/plain',
+            'external_id': 'opp_456',
+        },
+    )
+response.raise_for_status()
+document = response.json()['document']
 ```
 </RequestExample>

@@ -39,7 +39,9 @@ tags:
   - name: Chat
     description: AI-powered chat completions with competitive intelligence
   - name: Deals
-    description: Access and export deal data
+    description: Read, create, update, and export deals
+  - name: Accounts
+    description: Create and update accounts
   - name: Documents
     description: Upload and manage documents
   - name: Interviews
@@ -347,6 +349,208 @@ paths:
           $ref: '#/components/responses/RateLimitExceeded'
         '500':
           $ref: '#/components/responses/InternalServerError'
+    post:
+      operationId: upsertDeal
+      summary: Create or update a deal
+      description: |
+        Create a deal, or update the one with the same external_id.
+        Creating a deal uses one deal credit. name is required when creating.
+      tags:
+        - Deals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DealInput'
+            example:
+              external_id: "opp_456"
+              name: "Acme renewal"
+              account_external_id: "acct_123"
+              amount: 48000
+              stage: "Qualified"
+              close_date: "2027-03-31"
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DealWriteResponse'
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DealWriteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
+        '403':
+          $ref: '#/components/responses/WriteForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /deals/{id}:
+    patch:
+      operationId: updateDeal
+      summary: Update a deal
+      description: |
+        Update a deal by Hindsight's ID, or by your own external_id with id_type=external.
+        Stage and field changes run your workspace's analysis triggers.
+      tags:
+        - Deals
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Hindsight's ID, or your own external_id when id_type is external
+        - name: id_type
+          in: query
+          schema:
+            type: string
+            enum: [hindsight, external]
+            default: hindsight
+          description: Which kind of ID is in the path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DealInput'
+            example:
+              stage: "Closed Won"
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DealWriteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/WriteForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /accounts:
+    post:
+      operationId: upsertAccount
+      summary: Create or update an account
+      description: |
+        Create an account, or update the one with the same external_id.
+        name is required when creating.
+      tags:
+        - Accounts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountInput'
+            example:
+              external_id: "acct_123"
+              name: "Acme"
+              website_url: "https://acme.com"
+              primary_domain: "acme.com"
+              industry: "Software"
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountWriteResponse'
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountWriteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/WriteForbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /accounts/{id}:
+    patch:
+      operationId: updateAccount
+      summary: Update an account
+      description: |
+        Update an account by Hindsight's ID, or by your own external_id with id_type=external.
+      tags:
+        - Accounts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Hindsight's ID, or your own external_id when id_type is external
+        - name: id_type
+          in: query
+          schema:
+            type: string
+            enum: [hindsight, external]
+            default: hindsight
+          description: Which kind of ID is in the path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountInput'
+            example:
+              industry: "Manufacturing"
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountWriteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/WriteForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
   /deals/export:
     post:
@@ -494,11 +698,18 @@ paths:
               withHubspotId:
                 summary: Upload with HubSpot ID
                 value:
-                  file_name: "Email Thread.eml"
+                  file_name: "Email Thread.txt"
                   file: "<binary file content>"
-                  content_type: "message/rfc822"
+                  content_type: "text/plain"
                   hubspot_id: "12345678"
                   source: "Hubspot"
+              withExternalId:
+                summary: Upload with your own deal ID
+                value:
+                  file_name: "Discovery Call.txt"
+                  file: "<binary file content>"
+                  content_type: "text/plain"
+                  external_id: "opp_456"
       responses:
         '200':
           description: Document upload initiated
@@ -1087,6 +1298,138 @@ components:
           nullable: true
           description: Relationship score (1-5)
 
+    AccountInput:
+      type: object
+      additionalProperties: false
+      properties:
+        external_id:
+          type: string
+          description: Your ID for the account
+          minLength: 1
+          maxLength: 255
+        name:
+          type: string
+          description: Account name. Required when creating.
+          minLength: 1
+          maxLength: 255
+        website_url:
+          type: [string, 'null']
+          description: Account website
+          maxLength: 2048
+        primary_domain:
+          type: [string, 'null']
+          description: Main email or web domain
+          maxLength: 255
+        industry:
+          type: [string, 'null']
+          description: Industry
+          maxLength: 255
+
+    DealInput:
+      type: object
+      additionalProperties: false
+      properties:
+        external_id:
+          type: string
+          description: Your ID for the deal
+          minLength: 1
+          maxLength: 255
+        name:
+          type: string
+          description: Deal name. Required when creating.
+          minLength: 1
+          maxLength: 255
+        account_external_id:
+          type: string
+          description: Your ID for the account. The account must already exist.
+          minLength: 1
+          maxLength: 255
+        account_id:
+          type: [string, 'null']
+          description: Hindsight's ID for the account. Send this or account_external_id, not both.
+          minLength: 1
+          maxLength: 255
+        amount:
+          type: [integer, 'null']
+          description: Deal amount as a whole number
+          minimum: 0
+        stage:
+          type: [string, 'null']
+          description: Name or ID of a deal stage in your workspace
+          minLength: 1
+          maxLength: 255
+        close_date:
+          type: [string, 'null']
+          description: YYYY-MM-DD, or an ISO 8601 date and time with an offset
+        website_url:
+          type: [string, 'null']
+          description: Customer website
+          maxLength: 2048
+
+    AccountWriteResponse:
+      type: object
+      properties:
+        created:
+          type: boolean
+          description: True when the record was created, false when it was updated
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              description: Hindsight's ID
+            external_id:
+              type: [string, 'null']
+              description: Your ID
+            name:
+              type: string
+            website_url:
+              type: [string, 'null']
+            primary_domain:
+              type: [string, 'null']
+            industry:
+              type: [string, 'null']
+            created_at:
+              type: string
+
+    DealWriteResponse:
+      type: object
+      properties:
+        created:
+          type: boolean
+          description: True when the record was created, false when it was updated
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              description: Hindsight's ID
+            external_id:
+              type: [string, 'null']
+              description: Your ID
+            name:
+              type: string
+            client_id:
+              type: [string, 'null']
+              description: Hindsight's ID for the account
+            amount:
+              type: [number, 'null']
+            status:
+              type: [string, 'null']
+              description: Stage name
+            status_id:
+              type: [string, 'null']
+              description: Stage ID
+            proposal_due:
+              type: [string, 'null']
+              description: Close date
+            website_url:
+              type: [string, 'null']
+            created_at:
+              type: string
+            updated_at:
+              type: [string, 'null']
+
     ExportDealsRequest:
       type: object
       required:
@@ -1298,7 +1641,7 @@ components:
           example: "application/pdf"
         deal_id:
           type: string
-          description: Hindsight deal ID (provide one of deal_id, salesforce_id, or hubspot_id)
+          description: Hindsight deal ID (provide one of deal_id, salesforce_id, hubspot_id, or external_id)
           example: "deal_123"
         salesforce_id:
           type: string
@@ -1308,6 +1651,10 @@ components:
           type: string
           description: HubSpot Deal ID
           example: "12345678"
+        external_id:
+          type: string
+          description: Your own deal ID, set through POST /deals
+          example: "opp_456"
         source:
           type: string
           description: Source application where the document originated
@@ -1640,6 +1987,51 @@ components:
               code: "insufficient_scope"
               message: "This API key is not scoped for this action."
               required_scopes: ["documents:write"]
+
+    WriteForbidden:
+      description: The key lacks the deals:write scope, or its creator isn't an admin or manager
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "insufficient_scope"
+              message: "This API key is not scoped for this action."
+              required_scopes: ["deals:write"]
+
+    PaymentRequired:
+      description: No active subscription, or not enough deal credits
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "insufficient_credits"
+              message: "Insufficient deal credits. You have 0 credits."
+
+    NotFound:
+      description: The deal or account was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "not_found"
+              message: "Account with account_external_id \"acct_123\" not found"
+
+    Conflict:
+      description: The external_id is already in use, or was created at the same time
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: "conflict"
+              message: "A deal with this external_id was created at the same time. Retry the request."
 
     RateLimitExceeded:
       description: Too many requests - rate limit or applicable usage quota exceeded
