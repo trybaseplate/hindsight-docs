@@ -1668,6 +1668,19 @@ components:
             - gmail
             - Salesforce
             - Hubspot
+            - attio
+            - grain
+            - granola
+            - Loom
+            - notion
+            - otter
+            - outlook
+            - pipedrive
+            - salesloft
+            - slack
+            - teams
+            - tldv
+            - zoom
             - api
           example: "gong"
 
