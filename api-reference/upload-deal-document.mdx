@@ -20,7 +20,7 @@ Request fields (multipart/form-data):
   salesforce_id: string — Salesforce Opportunity ID
   hubspot_id: string — HubSpot Deal ID
   external_id: string — your own deal ID, set through POST /deals
-  source: gong | clari | fathom | fireflies | avoma | outreach | gmail | Salesforce | Hubspot | api
+  source: gong | clari | fathom | fireflies | avoma | outreach | gmail | Salesforce | Hubspot | attio | grain | granola | Loom | notion | otter | outlook | pipedrive | salesloft | slack | teams | tldv | zoom | api
 Provide one of: deal_id, salesforce_id, hubspot_id, or external_id.
 Send multipart/form-data, not JSON. Each upload adds a new document.
 
@@ -63,11 +63,24 @@ The `source` field determines the icon displayed and helps with document organiz
 | `fathom` | Fathom AI |
 | `fireflies` | Fireflies.ai |
 | `avoma` | Avoma |
+| `attio` | Attio |
+| `grain` | Grain |
+| `granola` | Granola |
+| `Loom` | Loom |
+| `notion` | Notion |
+| `otter` | Otter |
+| `outlook` | Outlook |
+| `pipedrive` | Pipedrive |
+| `salesloft` | Salesloft |
+| `slack` | Slack |
+| `teams` | Microsoft Teams |
+| `tldv` | tl;dv |
+| `zoom` | Zoom |
 | `outreach` | Outreach |
 | `gmail` | Gmail |
 | `Salesforce` | Salesforce |
 | `Hubspot` | HubSpot |
-| `api` | API upload |
+| `api` | Any other tool. The document shows an API icon |
 
 ## Supported File Types
 

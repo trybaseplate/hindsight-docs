@@ -61,7 +61,7 @@ Send up to 100 records and 4 MB at a time, in any order. Fill each batch, becaus
   {"type": "account", "external_id": "acct_123", "name": "Acme", "domain": "acme.com", "website_url": "https://acme.com", "industry": "Software"},
   {"type": "contact", "external_id": "person_9", "email": "dana@acme.com", "name": "Dana Lee", "title": "VP Operations", "account_external_id": "acct_123"},
   {"type": "deal", "external_id": "opp_456", "name": "Acme renewal", "account_external_id": "acct_123", "stage": "Closed won", "amount": 48000, "opened_at": "2026-09-02", "close_date": "2026-12-12", "owner_email": "rep@example.com", "contact_external_ids": ["person_9"], "website_url": "https://acme.com"},
-  {"type": "call", "external_id": "call_789", "title": "Acme pricing review", "occurred_at": "2026-12-01T17:00:00Z", "duration_seconds": 1800, "participants": [{"email": "dana@acme.com", "name": "Dana Lee"}, {"email": "rep@example.com"}], "text": "Dana: Let's go over pricing.", "url": "https://calls.example.com/789"},
+  {"type": "call", "external_id": "call_789", "title": "Acme pricing review", "occurred_at": "2026-12-01T17:00:00Z", "duration_seconds": 1800, "participants": [{"email": "dana@acme.com", "name": "Dana Lee"}, {"email": "rep@example.com"}], "text": "Dana: Let's go over pricing.", "url": "https://calls.example.com/789", "tool": "gong"},
   {"type": "email", "external_id": "thread_12", "title": "Renewal terms", "occurred_at": "2026-12-03T09:30:00Z", "participants": [{"email": "dana@acme.com"}, {"email": "rep@example.com"}], "text": "From Dana: Can you send the terms?"},
   {"type": "note", "external_id": "note_5", "title": "Next steps", "occurred_at": "2026-12-04", "text": "Send the final quote.", "account_external_id": "acct_123"}
 ]}
@@ -76,6 +76,7 @@ What to put in them:
 - opened_at and close_date: when the deal opened, and when it closed or should close. Hindsight uses them to choose between an account's deals.
 - occurred_at: when the call or email happened, not when you sent it.
 - text: the full transcript, note, or email thread, up to 1,000,000 characters. Send one email record per thread, and skip records with no text.
+- tool: where a call, email, or note came from, so Hindsight shows its logo: attio, avoma, clari, fathom, fireflies, gmail, gong, grain, granola, hubspot, loom, notion, otter, outlook, outreach, pipedrive, salesforce, salesloft, slack, teams, tldv, or zoom. For any other tool, use its name in lowercase. Don't send it on accounts, contacts, or deals.
 - Optional, only if our tool already stores the link: on a call, email, or note, deal_external_id, account_external_id, or calendar_event_id. On those and on deals, salesforce_opportunity_id or hubspot_deal_id. On accounts, salesforce_account_id or hubspot_company_id.
 - To remove a call, email, or note we deleted: {"type": "call", "external_id": "call_789", "deleted": true}
 
@@ -136,6 +137,7 @@ Each sync is one run. Every request needs a key with the `sync:write` scope.
 - **Starting point:** Hindsight remembers where the last successful sync stopped, so your script doesn't store anything.
 - **Reruns:** sending a record again updates it. It never creates a second one.
 - **Matching:** Hindsight files calls, emails, and notes under the right deal or account, using CRM IDs, contacts, and email domains. Anything that doesn't match is kept for 12 months and filed if its deal arrives.
+- **Logos:** set `tool` on a call, email, or note to show the logo of the tool it came from, such as `gong` or `zoom`. Without it, or for a tool we have no logo for, the record shows an API icon.
 - **Connected CRMs:** if HubSpot or Salesforce already syncs a deal, a script never changes its fields. Calls and emails can still be added to it.
 - **Visibility:** everyone in your Hindsight workspace can view what you send.
 
