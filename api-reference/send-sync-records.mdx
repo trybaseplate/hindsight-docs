@@ -1,0 +1,63 @@
+---
+title: 'Send Sync Records'
+openapi: 'POST /sync/runs/{id}/records'
+---
+
+Send these in a run you've [started](/api-reference/start-sync-run).
+
+Mix record types in any order. If one refers to a record that hasn't arrived, it's listed in `waiting_for` and connected later.
+
+- **Check every result.** The request returns `200` even when some records fail. Retry a failed record only if `error.retryable` is `true`.
+- **Record errors:** `invalid_record` and `unknown_stage` need fixing. `storage_limit` means the workspace is full.
+
+## Records
+
+Every record needs `type` and your own `external_id`. Fields you leave out keep their current values, and unknown fields are refused.
+
+| Type | Also required | Optional |
+|------|---------------|----------|
+| `account` | `name` | `domain`, `website_url`, `industry`, `salesforce_account_id`, `hubspot_company_id` |
+| `contact` | `email` | `name`, `title`, `account_external_id` |
+| `deal` | `name` | `account_external_id`, `stage`, `amount`, `opened_at`, `close_date`, `owner_email`, `contact_external_ids`, `website_url`, `salesforce_opportunity_id`, `hubspot_deal_id` |
+| `call` | `occurred_at`, `text`, `participants` | `duration_seconds`, and the fields below |
+| `email` | `occurred_at`, `text`, `participants` | The fields below |
+| `note` | `occurred_at`, `text` | `participants`, and the fields below |
+
+Calls, emails, and notes can also have `title`, `url`, `tool`, `deal_external_id`, `account_external_id`, `salesforce_opportunity_id`, `hubspot_deal_id`, and `calendar_event_id`. Each participant has an `email`, a `name`, or both. To remove one, send its `type` and `external_id` with `"deleted": true`.
+
+## Errors
+
+| Status | Code | What to do |
+|--------|------|------------|
+| 400 | `bad_request` | Send a `records` list with at least one record. |
+| 401 | `unauthorized` | The key is missing, invalid, or expired. |
+| 403 | `forbidden` or `insufficient_scope` | The key needs the `sync:write` scope, and its creator must be an admin or manager. |
+| 404 | `not_found` | Check the run ID. |
+| 409 | `run_closed` | This run has already finished. Start a new one. |
+| 413 | `payload_too_large` | Send at most 100 records or 4 MB. |
+| 429 | `daily_record_limit` | Send the rest tomorrow (UTC). [See the limits](/integrations/sync-your-data#limits). |
+| 429 | `rate_limit_exceeded` | Wait until `X-RateLimit-Reset` (Unix milliseconds), then retry. |
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://app.usehindsight.com/api/v1/sync/runs/0b7e4c1a-5d7e-4f0a-9a53-3f0f6a1c2d4e/records" \
+  -H "Authorization: Bearer $HINDSIGHT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"records": [{"type": "deal", "external_id": "opp_456", "name": "Acme renewal", "account_external_id": "acct_123", "stage": "Closed won", "amount": 48000, "close_date": "2026-12-12"}]}'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 OK
+{
+  "results": [
+    {
+      "type": "deal",
+      "external_id": "opp_456",
+      "status": "created",
+      "id": "deal_abc123"
+    }
+  ]
+}
+```
+</ResponseExample>

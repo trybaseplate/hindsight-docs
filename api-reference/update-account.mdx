@@ -1,0 +1,116 @@
+---
+title: 'Update Account'
+openapi: 'PATCH /accounts/{id}'
+---
+
+Update an existing account by Hindsight's ID or your own.
+
+<Accordion title="Copy for AI context">
+```text
+PATCH https://app.usehindsight.com/api/v1/accounts/{id}?id_type=external
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+Scope: deals:write. The key's creator must be an admin or manager.
+
+Request body:
+{"industry": "Manufacturing"}
+
+id_type: hindsight (default) or external. With external, {id} is your external_id, URL-encoded.
+Fields: name, website_url, primary_domain, industry, and external_id (only with a Hindsight ID in the path).
+Omitted fields are unchanged. Unknown fields are rejected.
+
+200 Response:
+{
+  "data": {
+    "id": "client_abc123",
+    "external_id": "acct_123",
+    "name": "Acme",
+    "website_url": "https://acme.com",
+    "primary_domain": "acme.com",
+    "industry": "Manufacturing",
+    "created_at": "2026-12-20T12:00:00Z"
+  },
+  "created": false
+}
+```
+</Accordion>
+
+## Choose the ID
+
+By default, `{id}` is Hindsight's ID. Add `?id_type=external` to use your own `external_id` instead. URL-encode the ID if it contains characters such as `/` or spaces.
+
+You can set or change `external_id` in the body only when you use Hindsight's ID in the path.
+
+## Request body
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `external_id` | string | Your ID for the account. Applied only when the path uses Hindsight's ID. Up to 255 characters. |
+| `name` | string | Account name. Up to 255 characters. |
+| `website_url` | string \| null | Account website. |
+| `primary_domain` | string \| null | Main email or web domain, such as `acme.com`. |
+| `industry` | string \| null | Industry. |
+
+Fields you leave out keep their current values, and `null` clears an optional field.
+
+## Errors
+
+| Status | Code | What to do |
+|--------|------|------------|
+| 400 | `bad_request` | Fix the field named in `error.details`. Unknown fields are rejected. |
+| 401 | `unauthorized` | The key is missing, invalid, or expired. |
+| 403 | `forbidden` or `insufficient_scope` | The key needs the `deals:write` scope, and its creator must be an admin or manager. |
+| 404 | `not_found` | No account in your workspace has this ID. |
+| 409 | `conflict` | Another account already uses this `external_id`. |
+| 429 | `rate_limit_exceeded` | Wait until `X-RateLimit-Reset` (Unix milliseconds), then retry. |
+
+<RequestExample>
+```bash cURL
+curl -X PATCH "https://app.usehindsight.com/api/v1/accounts/acct_123?id_type=external" \
+  -H "Authorization: Bearer $HINDSIGHT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"industry": "Manufacturing"}'
+```
+
+```javascript Node.js
+const response = await fetch('https://app.usehindsight.com/api/v1/accounts/acct_123?id_type=external', {
+  method: 'PATCH',
+  headers: {
+    'Authorization': `Bearer ${process.env.HINDSIGHT_API_KEY}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ industry: 'Manufacturing' }),
+});
+const { data, created } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.patch(
+    'https://app.usehindsight.com/api/v1/accounts/acct_123?id_type=external',
+    headers={'Authorization': f"Bearer {os.environ['HINDSIGHT_API_KEY']}"},
+    json={'industry': 'Manufacturing'},
+)
+response.raise_for_status()
+record = response.json()['data']
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 Updated
+{
+  "data": {
+    "id": "client_abc123",
+    "external_id": "acct_123",
+    "name": "Acme",
+    "website_url": "https://acme.com",
+    "primary_domain": "acme.com",
+    "industry": "Manufacturing",
+    "created_at": "2026-12-20T12:00:00Z"
+  },
+  "created": false
+}
+```
+</ResponseExample>
