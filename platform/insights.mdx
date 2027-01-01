@@ -1,9 +1,151 @@
 ---
-title: 'Insights'
-description: 'Leverage Data to Make Informed Decisions'
-icon: 'chart-line'
+title: "Insights and Dreaming"
+sidebarTitle: "Insights and Dreaming"
+description: "See how Hindsight finds patterns across deals, tests them against evidence, and updates them over time."
+icon: "moon"
 ---
 
+One deal tells you what happened once. **Insights** show what keeps happening across deals.
 
-## Detailed Guides Coming Soon!
-For support, please reach out via your Slack Connect channel or via [email](mailto:support@usehindsight.com)
+**Dreaming** is how Hindsight gets there. It reviews the findings saved from your deals, looks for patterns, and checks earlier insights against new evidence. In the app, you run it with **Review observations** or schedule it each night.
+
+Here's what an insight could look like, using made-up data:
+
+| | |
+| --- | --- |
+| **Title** | Audit deadlines stall on missing audit logs |
+| **Finding** | Buyers with an upcoming audit often ask for audit logs before they'll move forward. |
+| **Based on** | 9 deals |
+| **Status** | Emerging, moderate confidence |
+| **Recommended play** | When a deal mentions an audit date, send the rep the security overview before the next call. |
+
+## How a review works
+
+```mermaid
+flowchart LR
+  A[Findings from your deals] --> B[Look for patterns]
+  B --> C[Check the evidence for and against]
+  C -->|Supported| D[New or updated insight]
+  C -->|Not supported| E[Dropped]
+  D -->|Next review| B
+```
+
+<Steps>
+  <Step title="Gather findings">
+    Hindsight uses the current findings from your [extractors](/platform/explain/what-hindsight-extracts). It leaves out any your team marked as wrong or corrected.
+  </Step>
+  <Step title="Look for patterns">
+    It compares findings that share an [ontology](/platform/explain/ontologies) value, and groups [Discovery](/platform/extractors/discovery) observations that say similar things in different words.
+  </Step>
+  <Step title="Test each one">
+    It reads the original findings and looks for counterexamples and other explanations. A new insight needs at least three findings that support it.
+  </Step>
+  <Step title="Update what it knew">
+    It keeps, revises, or retires earlier insights based on the new evidence.
+  </Step>
+</Steps>
+
+A review can end with no new insights. That means nothing had enough support, not that something went wrong.
+
+## Patterns it looks for
+
+Every pattern has to appear in at least three different accounts.
+
+| Pattern | Example |
+| --- | --- |
+| **Recurring objection** | The same barrier comes up in several deals |
+| **Across competitors** | A concern shows up alongside two or more competitors |
+| **Mixed outcomes** | A topic appears in both won and lost deals, so something else may explain the difference |
+| **Win rate difference** | Deals with a topic close at a noticeably different rate from similar deals |
+| **Discovery theme** | Several deals describe the same thing, even without a shared tag |
+| **New connection or growing pattern** | Two topics start appearing together, or one appears in more deals than before |
+
+Two of these need more history. Win rate differences need closed deals from at least eight accounts on each side of the comparison. New and growing patterns need at least 60 days of findings.
+
+## Start a review
+
+Open [Insights](https://app.usehindsight.com/explore/insights). You can also get there from **Review insights** on the [Explore](https://app.usehindsight.com/explore) page.
+
+- **Run one now:** choose **Review observations**.
+- **Run it every night:** turn on **Review nightly at 03:20 UTC**. It's off until an admin turns it on.
+
+| | Admins | Managers | Members |
+| --- | --- | --- | --- |
+| See insights and evidence | Yes | Yes | No |
+| Confirm or reject an insight | Yes | Yes | No |
+| Start or schedule a review | Yes | No | No |
+
+The first insights can appear during onboarding. Those use a small sample of your deals, so treat them as a starting point. Later reviews look across the whole workspace.
+
+## Read an insight
+
+| Part | What it tells you |
+| --- | --- |
+| **Finding** | The pattern, in a sentence or two |
+| **Metric** | The count or comparison behind it |
+| **Status** | Whether the evidence is building, holding, or turning |
+| **Confidence** | Low, moderate, or high, based on how much evidence supports it |
+| **Recommendation** | A play or workflow that could act on it |
+| **Evidence** | The findings behind it, with a link to each deal |
+
+Choose **View evidence** to see what supports the insight, what contradicts it, and its limitations. Earlier versions are there too.
+
+### What each status means
+
+| Status | Meaning |
+| --- | --- |
+| **Emerging** | There's enough support to show it, but it's still early |
+| **Active** | At least five findings support it, and they clearly outweigh the counterexamples |
+| **Weakening** | It now appears in noticeably fewer deals, or the counterexamples have caught up |
+| **Contradicted** | New evidence goes against it |
+
+Hindsight also retires insights when their evidence is gone, or when a pattern hasn't been seen for about 60 days.
+
+## Act on an insight
+
+<Steps>
+  <Step title="Read the evidence">
+    Open a few of the deals, including any that disagree.
+  </Step>
+  <Step title="Confirm or reject it">
+    This records your view of that version of the insight. It doesn't change the findings or the status.
+  </Step>
+  <Step title="Use the recommendation">
+    Turn it into a [play](/guides/plays) for a single deal event, or a [workflow](/platform/explain/agents-and-triggers#workflows) for a regular review. Nothing turns on by itself.
+  </Step>
+</Steps>
+
+<Warning>
+An insight shows that things happen together. It doesn't prove that one caused the other. Check the deals before you change your pricing, messaging, or roadmap.
+</Warning>
+
+## Dreaming also improves your ontologies
+
+Extractors can suggest values that aren't in your lists yet. During a workspace review, Hindsight groups similar suggestions and removes overlap, so you have fewer to check. Nothing is added until someone accepts it in [Ontology review](https://app.usehindsight.com/ontology/review).
+
+## Explore the connections yourself
+
+Insights are patterns Hindsight found. [Explore](https://app.usehindsight.com/explore) lets admins and managers look for their own. Pick a value, such as a competitor or an objection, and see what it's connected to and in how many deals.
+
+Connections can come from the **same observation**, which is a closer link, or the **same deal**, which is broader context.
+
+## If you don't see what you expect
+
+| What you see | Why |
+| --- | --- |
+| No insights yet | No review has run, or too few deals have been analyzed. Run extractors on more deals, then start a review. |
+| A review finished with no changes | No pattern had enough support, or nothing relevant changed since the last review. |
+| A pattern "needs another review" | Hindsight couldn't verify its evidence. It will try again next time. |
+| An insight disappeared | Its evidence changed or is gone, or the pattern stopped appearing. |
+| The last review didn't finish | An admin can start another one. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Discovery extractor" icon="compass" href="/platform/extractors/discovery">
+    Capture the observations that themes are built from.
+  </Card>
+  <Card title="Ontologies" icon="shapes" href="/platform/explain/ontologies">
+    Use shared names so Hindsight can compare deals.
+  </Card>
+</CardGroup>

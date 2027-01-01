@@ -42,6 +42,7 @@
           "platform/explain/what-hindsight-extracts",
           "platform/explain/finding-evidence",
           "platform/explain/deal-matching",
+          "platform/insights",
           "platform/explain/agents-and-triggers"
         ]
       },
@@ -50,8 +51,37 @@
         "pages": [
           "guides/deal-analysis",
           "platform/explain/extractors",
+          {
+            "group": "Default extractors",
+            "icon": "layer-group",
+            "pages": [
+              "platform/extractors/summary",
+              "platform/extractors/decision-drivers",
+              "platform/extractors/competitors",
+              "platform/extractors/features",
+              "platform/extractors/discovery",
+              "platform/extractors/objections",
+              "platform/extractors/personas",
+              "platform/extractors/buying-triggers",
+              "platform/extractors/use-cases"
+            ]
+          },
           "platform/explain/ontologies",
-          "platform/explain/default-ontologies",
+          {
+            "group": "Default ontologies",
+            "icon": "shapes",
+            "pages": [
+              "platform/explain/default-ontologies",
+              "platform/ontologies/objections",
+              "platform/ontologies/personas",
+              "platform/ontologies/buying-triggers",
+              "platform/ontologies/use-cases",
+              "platform/ontologies/decision-drivers",
+              "platform/ontologies/features-and-products",
+              "platform/ontologies/competitors",
+              "platform/ontologies/segments"
+            ]
+          },
           "guides/custom-dashboards",
           "platform/explain/credits"
         ]
@@ -138,6 +168,18 @@
     {
       "source": "/deals-quickstart",
       "destination": "/guides/deal-analysis"
+    },
+    {
+      "source": "/platform/explain/decision-drivers",
+      "destination": "/platform/ontologies/decision-drivers"
+    },
+    {
+      "source": "/platform/explain/features",
+      "destination": "/platform/ontologies/features-and-products"
+    },
+    {
+      "source": "/platform/explain/competitors",
+      "destination": "/platform/ontologies/competitors"
     }
   ],
   "logo": {

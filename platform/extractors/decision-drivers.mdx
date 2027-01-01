@@ -1,0 +1,42 @@
+---
+title: "Decision Drivers Extractor"
+sidebarTitle: "Decision drivers"
+description: "Finds what influenced the result of a deal, and by how much."
+icon: "scale-balanced"
+---
+
+Decision drivers answers **"What influenced the decision?"** It finds each factor that helped or hurt you and estimates how much it mattered.
+
+## What it saves
+
+| Field | What it tells you |
+| --- | --- |
+| **Driver** | The factor, matched to your [Decision drivers ontology](/platform/ontologies/decision-drivers) |
+| **Effect on our position** | Positive, negative, or neutral |
+| **Influence** | Its share of the decision, as a percentage |
+| **Explanation** | Why it mattered in this deal |
+
+### Example
+
+From a fictional lost deal:
+
+| Driver | Effect | Influence | Explanation |
+| --- | --- | --- | --- |
+| Value Perception | Negative | 50% | Finance couldn't justify the return |
+| Migration Complexity | Negative | 30% | No one was free to move the data |
+| Demo Effectiveness | Positive | 20% | The team liked the product |
+
+Influence compares the drivers within one deal. It's an estimate from the evidence, not a measurement.
+
+## When it runs
+
+Hindsight manages its instructions, model, and fields. Admins and managers choose when it runs and on which deals, in [Extractors](https://app.usehindsight.com/extractors). Each completed run uses one [credit](/platform/explain/credits).
+
+## Ask questions like
+
+- "What are the top three reasons we lost enterprise deals last quarter?"
+- "Which drivers help us most when we win against this competitor?"
+
+## Good to know
+
+If a deal points to something that isn't in your list, Hindsight can suggest a new driver. It isn't added until you accept it.

@@ -1,0 +1,131 @@
+---
+title: "Objections Ontology"
+sidebarTitle: "Objections"
+description: "The 30 buying barriers Hindsight starts with, and what each one means."
+icon: "shield-halved"
+---
+
+An objection is a specific barrier that could delay, shrink, or stop a purchase. Each value is a barrier that needs its own response. That's why "too expensive" is split up: a buyer over budget needs a different answer from one who doubts the return.
+
+The [Objections extractor](/platform/extractors/objections) uses this list to label what it finds.
+
+<Note>
+This is the starter list. If your workspace already has a published list, or Hindsight drafted one from your deals during onboarding, yours will look different.
+</Note>
+
+## Starter values
+
+### Commercial
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Budget ceiling** | Required spend exceeds the buyer's available or approved budget, including insufficient funding for the proposed scope. Doesn't include doubts about ROI or pricing predictability. | “over our budget” |
+| **Excessive seat minimum** | Required seat count or minimum commitment exceeds expected usage. Doesn't include a general budget ceiling. | “too many minimum seats” |
+| **Unpredictable usage fees** | Variable usage charges prevent reliable cost planning. Doesn't include objections to a known fixed price. | “cannot predict the bill” |
+
+### Value
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Unproven business impact** | The buyer needs evidence of measurable business impact before justifying investment. Doesn't include a known budget shortfall. | “prove the ROI” |
+| **Slow payback** | The buyer rejects the expected time to recover the investment. Doesn't include uncertainty about whether any impact exists. | “takes too long to pay off” |
+
+### Capability
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Unsupported workflow** | A specific required workflow cannot be completed. | “cannot complete our process” |
+| **Reporting gap** | The buyer cannot obtain a required report or analysis. Doesn't include data sync and general workflow gaps. | “cannot build our required report” |
+
+### Integration
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Missing native connector** | The buyer requires an out-of-the-box connection to a named system. Doesn't include limitations within an existing connector. | “no native connector” |
+| **Custom-object sync gap** | An integration does not support the buyer's required custom objects or fields. Doesn't include missing connectors and API throughput. | “cannot sync our custom objects” |
+| **Insufficient API capacity** | API rate limits or throughput cannot handle the buyer's stated workload. Doesn't include missing data mappings. | “API rate limit too low” |
+
+### Security
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Missing SSO** | A required SSO authentication capability is missing or fails approval requirements. Doesn't include audit logs and residency. | “SSO is required” |
+| **Missing audit logs** | The buyer cannot meet auditability requirements with available activity logs. Doesn't include authentication controls. | “need an audit trail” |
+| **Data residency mismatch** | Required data residency or hosting location is unsupported. Doesn't include general concerns about data access. | “data must stay in region” |
+| **Prohibited model training** | The buyer's policy conflicts with vendor use of customer data for model training. Doesn't include data hosting location. | “cannot train on our data” |
+
+### Implementation
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Costly data migration** | Moving or cleaning existing data requires unacceptable effort or risk. Doesn't include ongoing integration and staff availability. | “migration is too much work” |
+| **Implementation staffing gap** | The buyer lacks people or expertise to deploy the product. Doesn't include user willingness to adopt it. | “no bandwidth to implement” |
+| **Deployment deadline mismatch** | Expected rollout duration misses a stated business deadline. Doesn't include a general lack of urgency. | “cannot go live in time” |
+
+### Adoption
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Workflow disruption** | Required behavior or process changes are unacceptable to users. Doesn't include training effort alone and doubts about usage frequency. | “too disruptive to our workflow” |
+| **Excessive training effort** | The buyer considers the learning or training burden unacceptable. Doesn't include implementation staffing and workflow incompatibility. | “too much training required” |
+| **Low expected usage** | The buyer doubts the team will use the product often enough. Doesn't include inability to perform a specific workflow. | “team will not use it” |
+
+### Timing
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Competing initiative** | A named competing initiative displaces this purchase. Doesn't include a spending ceiling or absence of a competing initiative. | “other project comes first” |
+| **Low urgency** | The buyer sees no need to act now despite acknowledging the problem. Doesn't include a specific competing project. | “can wait until next year” |
+
+### Incumbent
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Incumbent sufficiency** | The buyer sees no meaningful benefit over the current solution. Doesn't include contractual lock-in. | “current tool is good enough” |
+| **Incumbent contract lock-in** | An existing contract or termination penalty blocks a switch. Doesn't include preference for incumbent capabilities. | “locked into our contract” |
+
+### Consensus
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Missing executive sponsor** | A required sponsor will not support the initiative or has not been secured. | “no executive sponsor” |
+| **Stakeholder disagreement** | Conflicting stakeholder requirements or goals prevent consensus. Doesn't include a specific missing approval or control. | “teams cannot agree” |
+
+### Vendor trust
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Vendor stability concerns** | The buyer doubts the vendor's viability or ability to remain in business. Doesn't include a request for implementation references. | “vendor might not survive” |
+| **Missing customer references** | The buyer needs credible references or demonstrated delivery in a comparable setting. Doesn't include concerns about vendor finances. | “need customers like us” |
+| **Support coverage gap** | Required support hours, response times or escalation coverage are unavailable. Doesn't include product capabilities. | “need round the clock support” |
+
+### Legal
+
+| Value | What it means | Buyers might say |
+| --- | --- | --- |
+| **Unacceptable contract terms** | Specific liability, indemnity, termination or other legal terms block agreement. Doesn't include price and security controls. | “legal cannot accept these terms” |
+
+
+## What doesn't count
+
+- Neutral questions, such as "Do you support SSO?"
+- Hypothetical concerns
+- A seller's guess about what the buyer thinks
+
+## Easy to mix up
+
+| If the buyer says | Use | Not |
+| --- | --- | --- |
+| "We don't have the money this year." | Budget ceiling | Unproven business impact |
+| "We have the money, but can't justify it." | Unproven business impact | Budget ceiling |
+| "We can't spare anyone to set it up." | Implementation staffing gap | Workflow disruption |
+| "The team won't change how they work." | Workflow disruption | Implementation staffing gap |
+| "We're happy with what we have." | Incumbent sufficiency | Incumbent contract lock-in |
+
+Not sure it's an objection? See [Trigger, use case, or objection?](/platform/explain/default-ontologies#trigger-use-case-or-objection)
+
+## Adapt it
+
+Add the gaps buyers raise about your product. *Unsupported workflow* is broad on purpose, so split it once you see the same workflow come up several times. Remove values that never apply to you.
+
+Admins and managers can change this list in [Ontology](https://app.usehindsight.com/ontology). See [Make them your own](/platform/explain/default-ontologies#make-them-your-own).

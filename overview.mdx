@@ -1,210 +1,99 @@
 ---
 title: "Deal Memory for AI Agents"
-description: "Turn fragmented GTM evidence into a verified, continuously updated memory of every account and deal—queryable over MCP and the REST API."
+description: "Hindsight turns your calls, emails, and CRM records into a memory of every deal that your team and AI agents can use."
 ---
 
-Hindsight is the **deal memory layer** for your GTM stack. It continuously turns the evidence scattered across calls, emails, CRM records, documents, and warehouse data into a verified, structured memory of each account and opportunity.
+Your team learns something from every deal. Most of it stays in call recordings, email threads, and people's heads.
 
-The result is more than a deal summary. Hindsight reconstructs what happened, why it happened, and how the team executed; preserves the supporting evidence; and makes relevant prior experience available when a new opportunity needs it. Your team and AI agents can query that memory directly through the [Model Context Protocol (MCP)](/integrations/mcp) or the [REST API](/integrations/api).
+Hindsight reads all of it, saves what matters with the evidence behind it, and finds what repeats. Your team can use it in Hindsight and Slack, and your AI agents can use it through [MCP](/integrations/mcp) or the [REST API](/integrations/api).
 
-For **RevOps and enablement**, this creates a dependable operating record without relying on manual CRM hygiene. For **AI engineers**, it provides a cited, workspace-scoped tool surface—without building ingestion, retrieval, entity resolution, comparison, and verification infrastructure for every workflow.
+## How it works
 
-<Frame caption="GTM evidence in. Verified account and deal memory out. Queryable by people, agents, and workflows.">
-  <img src="/images/analyze/platform-explainer-diagram.png" alt="Hindsight platform: GTM data sources flow into the Analyze Engine, which builds verified account and deal memory, reachable over MCP and the REST API by people, agents, and custom workflows." />
-</Frame>
+```mermaid
+flowchart LR
+  A[Calls, emails and CRM] --> B[Findings on each deal]
+  B --> C[Insights across deals]
+  C --> D[Your team and AI agents]
+```
 
----
+<Steps>
+  <Step title="Bring in your deals">
+    Connect your CRM and call tools, or send your own data. Each call and email is matched to its deal. [How data sync works](/integrations/how-data-sync-works)
+  </Step>
+  <Step title="Save what matters">
+    Extractors read each deal and save findings: who was involved, what they needed, what got in the way, and why it was won or lost. [What Hindsight extracts](/platform/explain/what-hindsight-extracts)
+  </Step>
+  <Step title="Use the same words everywhere">
+    Ontologies give each idea one name. "Can't justify the spend" and "prove the ROI" count as the same objection. [Default ontologies](/platform/explain/default-ontologies)
+  </Step>
+  <Step title="Find what repeats">
+    Dreaming reviews findings across deals, tests patterns against the evidence, and updates them as new deals come in. [Insights and Dreaming](/platform/insights)
+  </Step>
+  <Step title="Put it to work">
+    Ask a question, send a rep a next step, or schedule a report. [How agents and triggers work](/platform/explain/agents-and-triggers)
+  </Step>
+</Steps>
 
-## Why deal memory
+## See it on one deal
 
-Every opportunity generates experience, but most organizations cannot reuse it. The evidence is distributed, inconsistently labeled, and difficult for a person—or an agent—to evaluate in the context of the next deal.
+A fictional buyer, Maya in Finance, says on a call:
 
-<CardGroup cols={3}>
-  <Card title="Fragmentation" icon="puzzle-piece">
-    Deal context is split across call recordings, email threads, CRM fields, documents, and systems of record—without a canonical view of the opportunity.
-  </Card>
-  <Card title="Unreliability" icon="triangle-exclamation">
-    CRM fields are incomplete, terms vary by team, and transcripts are noisy. Raw retrieval alone cannot establish what actually happened or which evidence supports a conclusion.
-  </Card>
-  <Card title="Experience does not compound" icon="coins">
-    Prior wins and losses stay trapped in source systems. Teams repeatedly research the same objections, buyer requirements, and execution risks instead of applying proven experience.
-  </Card>
-</CardGroup>
+> "We have the budget, but I need a stronger business case."
 
----
+| Step | What Hindsight does |
+| --- | --- |
+| **Saves it** | Objection: *Unproven business impact*. Raised by Maya. Still open. |
+| **Connects it** | Eleven other deals this quarter have the same objection. |
+| **Acts on it** | A play sends the rep a business-case template from your Library and a similar deal you won. |
 
-## How Hindsight builds deal memory
+Every answer links to its source, so you can check who said what.
 
-At the core is the **Analyze Engine**. For each deal, it aggregates related calls, emails, CRM records, documents, and other available evidence. It reconciles that evidence into an account and deal record that captures the commercial context, outcome, and supporting sources.
-
-The memory captures dimensions that make past experience comparable and reusable: buyer and stakeholder context, product signals, competitive position, decision drivers, commercial fit, and sales execution. As new evidence arrives and deals advance, Hindsight refreshes the record rather than leaving a point-in-time summary behind.
-
-Every tool reads from this memory layer. Retrieval, reconciliation, and evidence linking happen server-side, so agents can work from clean, cited context instead of reprocessing raw transcripts on every call.
+## Where to start
 
 <CardGroup cols={2}>
-  <Card title="Verified, not inferred" icon="shield-check">
-    Each conclusion remains linked to source evidence and confidence signals, so users can inspect what was actually said and resolve uncertainty.
+  <Card title="I want to analyze deals" icon="chart-line" href="/guides/deal-analysis">
+    Import deals, run extractors, and read the results.
   </Card>
-  <Card title="Always current" icon="arrows-rotate">
-    The memory evolves as opportunities progress, close, and receive new context—so the next workflow can use the most current available experience.
+  <Card title="I'm building with AI" icon="robot" href="/integrations/mcp">
+    Connect Claude, ChatGPT, Cursor, or your own agent.
+  </Card>
+  <Card title="I want to help reps" icon="bolt" href="/guides/plays">
+    Send a next step when something happens in a deal.
+  </Card>
+  <Card title="I track competitors" icon="eye" href="/quickstart-ci">
+    Combine competitor research with what buyers say.
   </Card>
 </CardGroup>
 
-### Data sources
-
-**Your CRM is the backbone — and the only required source.** Connect Salesforce or HubSpot and Hindsight pulls each opportunity and its associated objects, along with the related account and contact objects. You control exactly which properties come across from the **CRM settings page** in your dashboard. For many teams that's enough on its own—the CRM is already the centralizer, and Hindsight builds the verified deal memory from what is there.
-
-**Context sources are optional enrichment.** When you want more than what lives on the CRM record — full call transcripts and the actual content behind a deal — connect dedicated sources and Hindsight ingests the full signal:
+## What you can connect
 
 | Type | Sources |
-|---|---|
-| CRM (required) | Salesforce, HubSpot |
-| Calls | Gong, Clari, Outreach Kaia, Fathom, Fireflies, Avoma |
-| API | Upload any document or transcript directly — see [REST API uploads](/integrations/api) |
+| --- | --- |
+| **CRM** | Salesforce, HubSpot |
+| **Calls** | Gong, Clari, Outreach Kaia, Fathom, Fireflies, Avoma |
+| **Documents** | Google Drive, Confluence, Notion, and uploaded files |
+| **Warehouse** | Snowflake, on the Enterprise plan |
+| **Anything else** | [Send your own data](/integrations/sync-your-data) through the API or webhooks |
 
-Hindsight is **format-flexible**: PDFs, Office files, Markdown, audio, and video are all ingested, and call recordings are transcribed automatically.
+Connected sources update every 12 hours. On the Enterprise plan, you can check your CRM for stage and property changes as often as every 15 minutes. You can also [test with MCP](/integrations/how-data-sync-works#three-ways-to-bring-data-in) before you connect anything.
 
-<Info>
-  **Warehouse your data in Snowflake?** On the Enterprise plan, Hindsight can ingest directly via a Snowflake data share — no manual exports or uploads required.
-</Info>
+## MCP or REST API?
 
-### Sync & analysis cadence
+| | MCP | REST API |
+| --- | --- | --- |
+| **Who does the thinking** | Your AI assistant chooses which tools to use | Hindsight's agent does the research |
+| **What you get** | Deals, findings, and passages to work with | A finished answer with sources |
+| **Good for** | Claude, ChatGPT, Cursor, and your own agents | Slack bots, internal search, and apps |
 
-By default, Hindsight checks your CRM and call tools **every 12 hours**, until a deal's close date is more than **30 days** in the past. On the Enterprise plan, admins can check for stage and property changes as often as every 15 minutes. See [How data sync works](/integrations/how-data-sync-works).
+With MCP, your assistant can find deals, count findings, search calls, look up competitors, and run analysis. What each person can use depends on their role. See every tool in the [MCP tool reference](/integrations/mcp-tools).
 
-Analysis runs separately, on [triggers you choose](/platform/explain/extractors#independent-triggers-and-schedules). Summary runs on import and every stage change; other extractors follow their own triggers and conditions.
+You can sign in to MCP with your Hindsight account. The REST API uses a key from [Settings → API keys](https://app.usehindsight.com/settings/keys).
 
----
+## Trust and control
 
-## Query and apply the memory
+- **Evidence first.** Findings keep the evidence behind them, and answers link to sources.
+- **Your workspace only.** People and agents see only what their workspace and role allow.
+- **You decide what runs.** You choose when extractors, plays, and workflows run. Nothing goes to a buyer without a rep.
+- **Your CRM stays yours.** Writing back to your CRM is off until you turn it on.
 
-Hindsight is API-first. Query account and deal memory through two integration surfaces, then use the resulting experience in your agents, applications, and operating workflows.
-
-<CardGroup cols={2}>
-  <Card title="MCP" icon="plug" href="/integrations/mcp">
-    A composable tool surface your AI assistant orchestrates directly. Use it to inspect deal context, find comparable experience, retrieve evidence, and analyze pipeline data in Claude, ChatGPT, Cursor, Cline, or your own MCP client. **Start here for agent use cases.**
-  </Card>
-  <Card title="REST API" icon="code" href="/integrations/api">
-    A single endpoint that runs Hindsight's agent server-side and returns a complete, cited answer. Best for Glean, Slack bots, embedded search, and workflows that want a finished response.
-  </Card>
-</CardGroup>
-
-**Rule of thumb:** use **MCP** when *your* model should choose the tools and control the execution path. Use the **REST API** when you want Hindsight to orchestrate retrieval and synthesis, then return a cited answer.
-
-Authentication is the same for both — a Bearer API key scoped to your workspace. Generate one from **Settings → API Keys** in the [Hindsight app](https://app.usehindsight.com/settings/keys).
-
----
-
-## Tools available
-
-The MCP server exposes the deal memory layer as a focused set of tools. They fall into seven groups. Most agent workflows start with **`fetch_hindsight_context`** to learn the workspace's competitors and deal stages, then branch into the relevant group.
-
-### Context & schema
-
-Orient the agent before it queries — what competitors and stages exist, and what fields the deal grid has.
-
-| Tool | Description |
-|---|---|
-| `fetch_hindsight_context` | Fetch competitors and deal stages needed to use the other tools. Usually the first call. |
-| `pull_schema` | Fetch the CRM field schema for your workspace — field names and types for the deal grid. |
-
-### Deals & pipeline
-
-Find, triage, and read individual deals and their underlying documents.
-
-| Tool | Description |
-|---|---|
-| `select_deal` | Filter and list deals by criteria. Returns lean rows for fast triage. |
-| `get_deal` | Get full details for specific deals by ID. |
-| `search_comparable_deals` | Find the most comparable historical deals for a source deal, including each matching dimension and score. |
-| `search_across_deals` | Search all deal documents across the entire pipeline. |
-| `search_deal_documents` | Deep search within specific deals. |
-| `pull_full_document` | Fetch full document content by ID when retrieved chunks aren't enough. |
-| `get_observation_catalog` | List your extractors, fields, and values before querying findings. |
-| `query_observations` | Count, compare, or list saved findings across deals. |
-| `get_pipeline_analytics` | See how deals move through stages and where they're lost. |
-
-### Competitive intelligence
-
-Query your competitive content and saved intel.
-
-| Tool | Description |
-|---|---|
-| `search_competitive_assets` | Search battlecards and competitive assets. |
-| `search_competitive_intel` | Search pre-saved competitive intelligence. |
-
-### Knowledge base
-
-| Tool | Description |
-|---|---|
-| `search_knowledge_base` | Search your company's messaging docs, playbooks, and positioning. |
-
-### Live web research
-
-Reach beyond stored data for current market and competitor information.
-
-| Tool | Description |
-|---|---|
-| `search_web` | Live web search for competitive and market research. |
-| `scrape_url` | Extract content from a specific URL. |
-| `map_site_urls` | Discover and map the structure of a website. |
-
-### Quantitative analysis
-
-Build and analyze structured datasets from the deal grid for win-rate, trend, and segment questions.
-
-| Tool | Description |
-|---|---|
-| `create_dataset` | Build a structured dataset from your deal pipeline. |
-| `run_sandbox_dataset_analysis` | Run custom Python analysis against an authorized dataset in Hindsight's isolated, network-disabled sandbox. Can return up to three charts. |
-
-### Write back
-
-| Tool | Description |
-|---|---|
-| `create_account` | Create an account in Hindsight, or reuse the one with the same name. |
-| `create_deal` | Create a deal that isn't in your CRM, or reuse the one with the same name. |
-| `upload_deal_document` | Attach a document to a deal — pass the text directly or a downloadable file URL. |
-| `upload_to_knowledge_base` | Upload your company's docs, playbooks, case studies, or approved messaging to the knowledge base. |
-| `upload_competitive_intel` | Save competitor pricing, positioning, feature notes, or gathered news to the knowledge base. |
-
-<Note>
-Tool availability is role-based. By default, workspace admins can use every tool; managers can use the read tools plus the data-analysis tools; and members can use the read tools. Workspace admins can customize these permissions in **Settings → MCP Tools**.
-</Note>
-
-<Note>
-  See the [MCP tool reference](/integrations/mcp-tools) for when to use each tool. The canonical tool list is generated from the live MCP server. Names and parameters can change between releases — call `tools/list` against the [MCP endpoint](/integrations/mcp) for the exact current surface.
-</Note>
-
----
-
-## What this enables
-
-<CardGroup cols={2}>
-  <Card title="RevOps & enablement" icon="chart-line">
-    An operational memory for win-loss, competitive attribution, and rep execution. Identify which patterns matter, find comparable deals, and improve the next motion without hand-maintaining a secondary system of record.
-  </Card>
-  <Card title="AI engineers & builders" icon="robot">
-    A clean, cited tool surface for agents and applications. Give workflows access to grounded deal experience over MCP or REST instead of implementing a bespoke retrieval and verification pipeline.
-  </Card>
-</CardGroup>
-
-### Trust & governance
-
-User-scoped OAuth and role-based access control help ensure every answer is scoped to your workspace and traceable to its source documents.
-
----
-
-## Next steps
-
-<CardGroup cols={3}>
-  <Card title="Connect over MCP" icon="plug" href="/integrations/mcp">
-    Wire Hindsight into Claude, ChatGPT, Cursor, or your own MCP client.
-  </Card>
-  <Card title="Use the REST API" icon="code" href="/integrations/api">
-    Get complete, cited answers from a single endpoint.
-  </Card>
-  <Card title="Get an API key" icon="key" href="https://app.usehindsight.com/settings/keys">
-    Generate a workspace-scoped key from the dashboard.
-  </Card>
-</CardGroup>
+See [Security and compliance](/security-compliance) for details.

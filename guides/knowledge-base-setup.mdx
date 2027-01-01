@@ -1,103 +1,109 @@
 ---
-title: "Set Up Library"
-description: "How to seed and manage your knowledge base for accurate AI answers"
+title: "Set Up Your Library"
+sidebarTitle: "Library"
+description: "Give Hindsight your approved content and competitor research, so its answers sound like your company."
+icon: "books"
 ---
 
-Your agent needs both **what buyers said** and **what your company knows**. [Deal Analysis](/guides/deal-analysis) turns calls, emails, and CRM records into findings and measurable patterns. The Library supplies product information, positioning, approved guidance, and competitor research that help the agent interpret those findings and prepare useful responses.
+Deals tell Hindsight **what buyers said**. The Library tells it **what your company knows**: your product, your positioning, and what you've approved your team to say.
 
-For example, an extractor can identify an unresolved ROI objection. A business-case guide and approved proof points in the Library give the agent context for researching a response. Keeping those materials current helps it avoid relying on stale messaging or unsupported claims.
+For example, an extractor can find that a buyer doubts the return. A business-case guide in the Library is what helps Hindsight suggest a good answer.
 
-This guide covers the content and competitor research that support [agent use cases](/guides/use-cases), including enablement, recurring analysis, Plays, and saved reports.
+## What goes where
+
+Open the [Library](https://app.usehindsight.com/library) and choose a type at the top of the page.
+
+| Type | What's in it | Who adds it |
+| --- | --- | --- |
+| **Assets** | Battlecards, product documents, messaging, and case studies | Your team |
+| **Saved intel** | Competitor web pages and documents | Hindsight, from the pages you choose to follow |
+| **Artifacts** | Reports, deal briefs, and dashboards | Hindsight, when someone asks for one in chat |
+| **Playbooks** | Sales playbooks built from your deals, if your workspace has them | Your team and Hindsight together |
 
 <Note>
-  **Deal documents are part of your library too — but scoped separately.** The calls, transcripts, and files Hindsight ingests per deal live on each deal's record and are organized **by deal**, not by competitor. You manage those as part of [Analyze Deals](/guides/deal-analysis), not here. This guide covers the **competitor-scoped** library (`/assets` and `/intel`) the AI draws on for battlecards, enablement, and chat answers.
+Calls, emails, and files that belong to a deal stay on that deal, not in the Library. See [How data sync works](/integrations/how-data-sync-works).
 </Note>
 
----
+## Start with these five
 
-## What the Knowledge Base Is
+You don't need to add everything. These give Hindsight the most to work with:
 
-Hindsight maintains a trusted repository of information about your company and your competitors. This is the primary source the AI draws from when enabling reps, generating battlecards, and answering questions in chat.
+1. What your product does, and who it's for
+2. Your positioning and messaging
+3. A battlecard for each of your top competitors
+4. Answers to your most common objections
+5. Two or three customer stories with results
 
-There are two sections, which you can find under "Library" in the sidebar:
+## Add your content
 
-- **/assets** — Your content library. Sales playbooks, battlecards, one-pagers, messaging docs. Organized by competitor.
-- **/intel** — Public and web-sourced competitive data. Tracked URLs, product pages, press releases, release notes.
+Admins and managers can add assets.
 
-Everything in both sections is categorized by competitor. The AI uses this structure to retrieve the right context for the right question.
+<Steps>
+  <Step title="Choose Add to library">
+    Then choose **Upload an asset**.
+  </Step>
+  <Step title="Choose where your files are">
+    Upload PDF, Word, PowerPoint, Excel, image, or text files from your computer. You can also import from Google Drive, Confluence, or Notion.
+  </Step>
+  <Step title="Link them to a company">
+    Choose your own company for your product documents and messaging. Choose a competitor for content about them.
+  </Step>
+</Steps>
 
----
+Linking matters. It's how Hindsight knows that a pricing page belongs to a competitor and not to you.
 
-## Importing Existing Content
+### Make content easy to find
 
-If your team already has competitive content sitting in Google Drive, Notion, or Confluence, you can import it directly into `/assets`.
+- **Keep each document to one topic.** "Security overview" and "Pricing FAQ" work better than one long guide.
+- **Use clear titles and headings.** They help Hindsight pick the right passage.
+- **Remove old versions.** If two documents disagree, Hindsight may use either one.
 
-**To get started:**
+## Follow competitor pages
 
-1. Go to [Assets](https://app.usehindsight.com/assets) and connect your integration (Drive, Notion, or Confluence).
-2. Select the files you want to import.
-3. Tag each file with a competitor. This tells Hindsight which competitive context the file belongs to.
+Under **Saved intel**, open **Sync settings** on a competitor. Add a page address, or choose **Discover Pages** to find pages on their website. Then choose how often to update each one:
 
-**Tagging rules:**
+| Setting | Good for |
+| --- | --- |
+| **Daily** | Pricing, release notes, and news |
+| **Weekly** | Product and comparison pages |
+| **Once** | Pages that rarely change |
 
-- Files about a competitor (battlecards, objection handling, pricing comparisons) go under that competitor's tag.
-- Files about your own company (your playbook, your messaging, your ICP) go under **"You"**.
-- Untagged files can be categorized after import. Hindsight will flag them.
+To get a summary of what changed, [create a workflow](/guides/monitoring-competitors).
 
-This seeds your knowledge base with existing knowledge. The AI prioritizes your asset library when answering rep questions — so the more complete it is, the better the answers.
+## Save work from chat
 
-> **Best format:** Markdown. Hindsight parses and retrieves markdown most reliably. If you're importing rich-text docs, clean formatting helps.
-> **Clean Separation:** It's better to have multiple short, cleanly titled documents for a competitor than one long doc. This allows Hindsight to pull the most relevant context for each question. 
+When chat gives you something worth keeping, choose **Save to Library**. You can create a new asset or update one you already have. Reports and briefs that chat creates are saved under **Artifacts** for you.
 
----
+You can also add content from your own AI assistant. See [MCP tools](/integrations/mcp-tools).
 
-## Mapping Competitive Websites
+## How content stays current
 
-The `/intel` library is for public web data. Competitor product pages, pricing pages, release notes, G2 profiles — anything you want Hindsight to monitor and keep current.
+| Content | How it updates |
+| --- | --- |
+| Google Drive files | Checked daily. You can also sync one from its menu. |
+| Confluence and Notion pages | Import them again after they change |
+| Files you uploaded | Upload the new version |
+| Competitor pages | Daily or weekly, if you chose a schedule |
 
-**To add a URL:**
+Pick someone to review assets every few months. An outdated battlecard gives your team a confident wrong answer.
 
-- Go to [Intel](https://app.usehindsight.com/intel) and add a URL directly, or
-- Add URLs from a Workflow, or
-- Ask the AI Assistant to pull a page and save it
+## How Hindsight uses it
 
-Each URL has a **refresh frequency** you can configure. Hindsight re-fetches on that schedule and updates the record automatically. This is "approved" data — the AI can cite it in responses.
+- **Chat and Slack** use it to answer questions, with a link to the source.
+- **Plays** use it to suggest what a rep could say or send.
+- **Workflows** use it when they compare what buyers say with your positioning.
 
-Set shorter refresh intervals for fast-moving pages like competitor pricing or changelog feeds. Set longer intervals for stable content like company overview pages.
+## Check that it's working
 
----
+Ask chat something your content should answer, such as "What's our approved answer on data residency?" Then open the source it links to. If it's the wrong one, check the document's title, its linked company, and whether an older version is still there.
 
-## Saving Pages from the AI Assistant
+## Next steps
 
-When you're in a chat and Hindsight cites a URL, you can save it to your intel library in one click.
-
-This is the fastest way to grow your knowledge base organically. If the AI found it useful, it's worth keeping.
-
----
-
-## Creating Hindsight-Native Content
-
-You can also write content directly inside Hindsight. This is the simplest path and gives Hindsight the most control over formatting, structure, and updates.
-
-Native content is easier to maintain. When something changes, you update it in one place and it's immediately current for every rep and every workflow that references it.
-
-[See the guide to creating native content →](/guides/creating-assets)
-
----
-
-## Keeping It Current
-
-Hindsight syncs the latest versions of your intel URLs automatically based on your refresh settings. For asset library content, updates from connected integrations pull through when you re-sync.
-
-The knowledge base is only as good as its freshest entry. Stale battlecards are one of the top reasons reps stop trusting competitive tools. Hindsight is designed to fix that — but it requires intentional setup up front.
-
----
-
-## Quick Reference
-
-| Section | What Goes Here | Source |
-|---|---|---|
-| [Assets](https://app.usehindsight.com/assets) | Your content and competitive materials | Drive, Notion, Confluence, or native |
-| [Intel](https://app.usehindsight.com/intel) | Public web data about competitors | URLs, tracked pages |
-| Tag: Competitor name | Anything about that competitor | Either section |
-| Tag: "You" | Your own playbooks, messaging, positioning | Either section |
+<CardGroup cols={2}>
+  <Card title="Create competitive content" icon="pen" href="/guides/creating-assets">
+    Build battlecards and guides from your deals.
+  </Card>
+  <Card title="Monitor competitors" icon="eye" href="/guides/monitoring-competitors">
+    Get a regular summary of what changed.
+  </Card>
+</CardGroup>

@@ -12,11 +12,11 @@ Findings come from [extractors](/platform/explain/extractors). Every workspace s
 
 | Extractor | Question it answers | What it saves |
 | --- | --- | --- |
-| **Summary** | What happened in this deal? | The story of the deal and its outcome |
-| **Decision drivers** | What influenced the decision? | Each driver, whether it helped or hurt you, how much influence it had, and why |
-| **Competitors** | Who else was considered? | Outcome, positioning, your differentiators, threat level, and whether they were the primary competitor or the incumbent |
-| **Features** | Which capabilities mattered? | The buyer's reaction, influence from 0 to 10, impact, product, and product area |
-| **Discovery** | What else is worth knowing? | Specific observations and why they matter, including ones that don't fit a category you already track |
+| [**Summary**](/platform/extractors/summary) | What happened in this deal? | The story of the deal and its outcome |
+| [**Decision drivers**](/platform/extractors/decision-drivers) | What influenced the decision? | Each driver, whether it helped or hurt you, how much influence it had, and why |
+| [**Competitors**](/platform/extractors/competitors) | Who else was considered? | Outcome, positioning, your differentiators, threat level, and whether they were the primary competitor or the incumbent |
+| [**Features**](/platform/extractors/features) | Which capabilities mattered? | The buyer's reaction, influence from 0 to 10, impact, product, and product area |
+| [**Discovery**](/platform/extractors/discovery) | What else is worth knowing? | Specific observations and why they matter, including ones that don't fit a category you already track |
 
 Hindsight manages the instructions, model, and output fields for these five. You choose when they run and which deals they run on. Each completed run uses one [credit](/platform/explain/credits). **Summary** always runs on import and on every stage change, because other analysis builds on it.
 
@@ -26,7 +26,7 @@ The other extractors look for something specific. Discovery looks for anything u
 
 It then tags each observation with matching values from your [ontologies](/platform/explain/default-ontologies). If nothing matches, it keeps the observation anyway. That makes Discovery the best place to notice a theme before you've decided to track it.
 
-For example, suppose several buyers mention that their procurement team now requires an AI policy review. You may not have a category for that yet. Discovery can still record it in each deal, so the pattern can show up in Insights.
+For example, suppose several buyers mention that their procurement team now requires an AI policy review. You may not have a category for that yet. Discovery can still record it in each deal, so the pattern can show up in [Insights](/platform/insights).
 
 <Note>
 New workspaces run Discovery on import and on stage changes. In older workspaces, Discovery may be listed without a trigger. Open it in [Extractors](https://app.usehindsight.com/extractors) to choose when it runs.
@@ -38,10 +38,10 @@ Open [Extractors](https://app.usehindsight.com/extractors), create a new extract
 
 | Template | Question it answers | Details it captures |
 | --- | --- | --- |
-| **Objections** | What could stop this purchase? | Specific requirement, who raised it, buyer wording, resolution status, your response, whether it blocks the purchase |
-| **Personas** | Who is involved, and what do they own? | Name, job title, responsibilities, decision role, priorities, spending authority |
-| **Buying triggers** | Why is the buyer looking now? | Event, date, deadline, affected team, business impact, urgency |
-| **Use cases** | What job does the buyer need done? | Workflow, who owns it, current approach, desired outcome, success criteria |
+| [**Objections**](/platform/extractors/objections) | What could stop this purchase? | Specific requirement, who raised it, buyer wording, resolution status, your response, whether it blocks the purchase |
+| [**Personas**](/platform/extractors/personas) | Who is involved, and what do they own? | Name, job title, responsibilities, decision role, priorities, spending authority |
+| [**Buying triggers**](/platform/extractors/buying-triggers) | Why is the buyer looking now? | Event, date, deadline, affected team, business impact, urgency |
+| [**Use cases**](/platform/extractors/use-cases) | What job does the buyer need done? | Workflow, who owns it, current approach, desired outcome, success criteria |
 
 Templates ask for explicit buyer evidence. A seller's guess isn't enough, and a field stays empty when the evidence doesn't support it.
 
@@ -65,7 +65,7 @@ flowchart LR
 
 **Across deals.** Extractors use the same [ontology](/platform/explain/ontologies) values in every deal. "We can't justify the spend" and "prove the ROI" both become *Unproven business impact*, so you can count and compare them.
 
-**Into insights.** [Insights](https://app.usehindsight.com/explore/insights) looks for patterns across findings, including Discovery observations that say similar things without sharing a tag. Each insight links to the deals behind it. Admins can start a review or schedule one each night.
+**Into insights.** [Dreaming](/platform/insights) looks for patterns across findings, including Discovery observations that say similar things without sharing a tag. Each insight links to the deals behind it. Admins can start a review or schedule one each night.
 
 ### Example: one sentence, several findings
 
