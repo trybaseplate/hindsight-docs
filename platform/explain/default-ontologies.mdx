@@ -1,10 +1,11 @@
 ---
 title: "Default Ontologies"
 description: "The categories Hindsight starts with for objections, personas, products, competitors, and more."
+sidebarTitle: "Overview"
 icon: "table-list"
 ---
 
-An [ontology](/platform/explain/ontologies) is a list of shared names, so the same idea is counted once across deals. This page lists what each one starts with.
+An [ontology](/platform/explain/ontologies) is a list of shared names, so the same idea is counted once across deals. Each one has its own page with the values it starts with and what they mean.
 
 There are two kinds:
 
@@ -19,82 +20,16 @@ During onboarding, Hindsight can draft objections, personas, buying triggers, an
 
 | Ontology | What a value represents | Starts with |
 | --- | --- | --- |
-| [Objections](#objections) | A specific barrier to buying | 30 values |
-| [Personas](#personas) | The work a person is responsible for | 9 values |
-| [Buying triggers](#buying-triggers) | The event that started the evaluation | 9 values |
-| [Use cases](#use-cases) | A job the buyer wants done | 8 values |
-| [Decision drivers](#decision-drivers) | A factor that influenced the decision | 57 suggestions to choose from |
-| [Features, products, and product areas](#features-products-and-product-areas) | What you sell | Your catalog |
-| [Competitors and competitor categories](#competitors-and-competitor-categories) | Who you compete with | Your catalog |
-| [Segments](#segments) | A group of deals or accounts | 3 values |
+| [Objections](/platform/ontologies/objections) | A specific barrier to buying | 30 values |
+| [Personas](/platform/ontologies/personas) | The work a person is responsible for | 9 values |
+| [Buying triggers](/platform/ontologies/buying-triggers) | The event that started the evaluation | 9 values |
+| [Use cases](/platform/ontologies/use-cases) | A job the buyer wants done | 8 examples |
+| [Decision drivers](/platform/ontologies/decision-drivers) | A factor that influenced the decision | 57 suggestions to choose from |
+| [Features, products, and product areas](/platform/ontologies/features-and-products) | What you sell | Your catalog |
+| [Competitors and competitor categories](/platform/ontologies/competitors) | Who you compete with | Your catalog |
+| [Segments](/platform/ontologies/segments) | A group of deals or accounts | 3 values |
 
-## Objections
-
-Each value is a barrier that needs its own response. That's why pricing is split up: a buyer over budget needs a different answer from one who doubts the return.
-
-| Group | Values |
-| --- | --- |
-| Commercial | Budget ceiling, Excessive seat minimum, Unpredictable usage fees |
-| Value | Unproven business impact, Slow payback |
-| Capability | Unsupported workflow, Reporting gap |
-| Integration | Missing native connector, Custom-object sync gap, Insufficient API capacity |
-| Security | Missing SSO, Missing audit logs, Data residency mismatch, Prohibited model training |
-| Implementation | Costly data migration, Implementation staffing gap, Deployment deadline mismatch |
-| Adoption | Workflow disruption, Excessive training effort, Low expected usage |
-| Timing | Competing initiative, Low urgency |
-| Incumbent | Incumbent sufficiency, Incumbent contract lock-in |
-| Consensus | Missing executive sponsor, Stakeholder disagreement |
-| Vendor trust | Vendor stability concerns, Missing customer references, Support coverage gap |
-| Legal | Unacceptable contract terms |
-
-**Doesn't count:** neutral questions, hypothetical concerns, and a seller's guess about what the buyer thinks.
-
-## Personas
-
-Personas describe what someone owns, not their seniority or their role in the purchase. A champion can belong to any persona, so the Personas extractor saves decision role separately.
-
-| Value | Owns |
-| --- | --- |
-| Sales leadership and operations | Pipeline, forecasting, sales execution, seller productivity |
-| Marketing and product marketing | Demand generation, positioning, competitive messaging |
-| Customer success and support | Adoption, retention, renewals, service delivery |
-| IT and enterprise architecture | Internal systems, integrations, deployment |
-| Engineering and product | Building the product, developer workflows, technical evaluation |
-| Security, risk and compliance | Security controls, privacy, regulatory obligations |
-| Finance | Financial planning, cost, business case, spending approval |
-| Procurement and legal | Sourcing, negotiation, contracts, legal review |
-| Business operations | Processes that cross teams |
-
-## Buying triggers
-
-A trigger is an event the buyer connects to looking *now*. Wanting a benefit isn't a trigger on its own.
-
-| Value | Example |
-| --- | --- |
-| Upcoming renewal or contract deadline | The current contract expires soon |
-| Incumbent failure or dissatisfaction | An outage or a missed commitment |
-| Growth exceeds current capacity | The team has outgrown its process |
-| New leadership or strategic mandate | A new CRO starts an evaluation |
-| System migration or tool retirement | The old system is being shut down |
-| Budget or funding becomes available | New budget is approved |
-| New compliance or audit deadline | An audit is coming up |
-| Business incident or missed target | A key customer was lost |
-| Merger or organizational change | Two teams are being combined |
-
-## Use cases
-
-Use cases depend heavily on what you sell. Treat these as examples and replace the ones your product doesn't support.
-
-- Pipeline review and forecasting
-- Account research and prospecting
-- Customer onboarding
-- Support triage and resolution
-- Renewal and expansion planning
-- Compliance evidence and audit preparation
-- Financial close and reconciliation
-- Request intake and approvals
-
-### Trigger, use case, or objection?
+## Trigger, use case, or objection?
 
 These three are easy to mix up. Compliance can be any of them:
 
@@ -103,49 +38,6 @@ These three are easy to mix up. Compliance can be any of them:
 | "A new regulation takes effect in June." | Buying trigger: why they're looking now |
 | "We need to collect evidence for auditors." | Use case: the job to do |
 | "You don't have the audit logs we need." | Objection: what's in the way |
-
-## Decision drivers
-
-Drivers explain why a deal was won or lost. Hindsight suggests 57 in six groups. You choose the ones that fit, edit them, or write your own.
-
-<AccordionGroup>
-  <Accordion title="Product (22)">
-    Product Gaps, Integrations / APIs, UX / UI Quality, Technical Fit, Security / Compliance, Performance & Reliability, Feature Parity, Customization / Flexibility, Roadmap Alignment, Admin Experience, Enterprise Readiness, AI / Automation Capabilities, In-house / DIY Solutions, Time to Value (TTV), Onboarding Experience, Self-Service Setup, Free Tier / Trial Value, Upgrade Path / Conversion UX, In-App Education / Guidance, Community & Ecosystem, Frictionless Collaboration, Integration Simplicity
-  </Accordion>
-  <Accordion title="Sales execution (11)">
-    Discovery Quality, Qualification Quality, Responsiveness, Demo Effectiveness, Follow-Up / Communication, Rep Knowledge / Expertise, POC / Pilot Experience, Deal Progression / Stalling, Playbook Adherence, Objection Handling, Value Proposition Clarity
-  </Accordion>
-  <Accordion title="Pricing (7)">
-    Pricing Clarity, Value Perception, Discounting / Negotiation, Contract Flexibility, Budget Changes / Constraints, Pricing Transparency, Usage-Based Pricing Fit
-  </Accordion>
-  <Accordion title="Implementation (7)">
-    Ease of Implementation, Internal Resources Required, Services / Support Quality, Self-Service vs. Services, Migration Complexity, Procurement / Legal Complexity, Compliance / RFP Fit
-  </Accordion>
-  <Accordion title="Relationship (5)">
-    Decision Maker Alignment, Team Fit / Relationship, Internal Champion Influence, Executive Buy-In, Multi-threading
-  </Accordion>
-  <Accordion title="Buyer behavior (5)">
-    Brand Awareness / Reputation, Risk Aversion / Status Quo, Referenceability / Case Studies, Value Realization, Existing Usage & Adoption
-  </Accordion>
-</AccordionGroup>
-
-A driver and an objection can describe the same topic from two angles. An **objection** is something a buyer raised. A **driver** is something that influenced the outcome, and it can count in your favor.
-
-## Features, products, and product areas
-
-This is your own product catalog. A **feature** is a capability buyers evaluate. Each feature can belong to a **product** and a **product area**, so you can see results at any level.
-
-For example, in a fictional catalog, *Audit logs* could belong to the product *Platform* and the product area *Security*. A question about audit logs counts one feature; a question about security counts everything in that area.
-
-## Competitors and competitor categories
-
-This is the list of companies you compete with. Add the other names buyers use for each one as aliases. **Categories** group similar competitors, such as *Legacy suites* or *Point solutions*.
-
-Categories also help with [deal matching](/platform/explain/deal-matching): two deals against different competitors in the same category still count as partly similar.
-
-## Segments
-
-Starts with **Small Business**, **Mid-Market**, and **Enterprise**. Replace these with the names your team uses.
 
 ## Make them your own
 
