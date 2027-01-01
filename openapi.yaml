@@ -1670,6 +1670,18 @@ components:
           type: string
           format: date-time
           description: Read changes from this time. ISO 8601 with an offset. Required for backfill. Leave it out for incremental.
+        until:
+          type: string
+          format: date-time
+          description: Exclusive historical target after since and no later than now. Only for backfill.
+        window_hours:
+          type: integer
+          minimum: 1
+          maximum: 8760
+          description: Maximum hours of history per run. Requires until.
+        scheduled:
+          type: boolean
+          description: True only for an incremental timer delivery. Include expected_every_hours and omit since.
         expected_every_hours:
           type: integer
           description: How often the script is scheduled to run
@@ -1682,6 +1694,29 @@ components:
             const: backfill
       then:
         required: [since]
+
+      dependentRequired:
+        window_hours: [until]
+      allOf:
+        - if:
+            required: [until]
+          then:
+            required: [mode, since]
+            properties:
+              mode:
+                const: backfill
+        - if:
+            required: [scheduled]
+            properties:
+              scheduled:
+                const: true
+          then:
+            required: [expected_every_hours]
+            properties:
+              mode:
+                const: incremental
+            not:
+              required: [since]
 
     StartSyncRunResponse:
       type: object
@@ -1702,11 +1737,15 @@ components:
               type: string
               format: date-time
               description: Read changes in your tools from this time
+            until:
+              type: string
+              format: date-time
+              description: Exclusive end of this historical window
         deal_stages:
           type: array
           items:
             type: string
-          description: Your workspace's deal stages. Each deal's stage must match one.
+          description: Workspace labels returned for compatibility. Custom stage labels are accepted.
 
     SyncAccount:
       type: object
@@ -1809,9 +1848,27 @@ components:
           maxLength: 255
         stage:
           type: string
-          description: Name or ID of a deal stage in your workspace
+          description: Native stage label or a legacy workspace stage ID
           minLength: 1
           maxLength: 255
+        stage_id:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Stable stage identifier in your source
+        pipeline_id:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Stable pipeline identifier in your source
+        pipeline_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        outcome:
+          type: string
+          enum: [open, won, lost]
+          description: Authoritative source outcome. Omit when uncertain.
         amount:
           type: [number, 'null']
           description: Deal amount
@@ -2173,7 +2230,7 @@ components:
           properties:
             code:
               type: string
-              description: Such as invalid_record, unknown_stage, storage_limit, or internal_error
+              description: Such as invalid_record, storage_limit, or internal_error
             message:
               type: string
             retryable:
@@ -2256,6 +2313,14 @@ components:
                     type: string
                   retryable:
                     type: boolean
+        history:
+          type: object
+          properties:
+            through:
+              type: string
+              format: date-time
+            complete:
+              type: boolean
         next_since:
           type: [string, 'null']
           format: date-time

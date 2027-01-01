@@ -1,99 +1,101 @@
 ---
-title: "Deal Analysis"
-description: "Turn deal evidence into repeatable insights with Extractors and shared ontologies."
+title: "Analyze Deals"
+description: "Connect your deals, choose what to capture, and turn the results into answers you can check."
 ---
 
-Ask **“How often does unproven ROI come up in our enterprise deals?”** Reading a handful of relevant call excerpts can explain the concern. To measure how common it is, you need consistent classifications across the deals you want to count.
+Hindsight reads the calls, emails, CRM records, and documents on each deal and brings them into one record: what happened, what influenced the decision, who you competed with, and which features mattered. Each finding links back to its evidence.
 
-Hindsight uses **Extractors** to process deal evidence ahead of those questions. They capture findings, scores, and [ontology categories](/platform/explain/ontologies) that dashboards and agents can reuse. Instead of asking an AI to rediscover and classify every objection each time, you can query the structured results, then open source evidence to understand the details.
+Because every deal is analyzed the same way, you can also ask questions across all of them, such as *How often does unproven ROI come up in our enterprise deals?*
 
-## From conversations to measurable answers
-
-Suppose you select 200 enterprise deals for a review. In this fictional example, 180 have been processed by the relevant extractor with enough evidence for the assessment, and 45 of those contain an Unproven ROI objection.
-
-| Question | Answer from the structured results |
-| --- | --- |
-| How many analyzed deals had this objection? | 45 distinct deals, rather than a count of quotes or repeated mentions. |
-| What share of analyzed deals is that? | 45 ÷ 180 = 25%, with the denominator stated. |
-| What is missing from the picture? | 20 selected deals are outside the assessed population. |
-| What did buyers actually say? | Open the contributing deals and inspect the supporting evidence. |
-
-The percentage describes the **assessed population**, not every deal your company has ever worked. For a real analysis, check the filters, relevant extractor coverage, freshness, and missing evidence before choosing the denominator. Several categories can apply to one deal, so category percentages need not add to 100%.
-
-### Quantify patterns, then explain them
-
-[Ontologies](/platform/explain/ontologies) give findings shared category IDs and definitions. “Cannot justify the spend” and “need to prove the return” can map to the same Unproven ROI category, while an explicit budget ceiling maps to Affordability. You can count those categories, compare segments, and investigate differences without treating every phrase as a separate theme.
-
-[Custom Dashboards](/guides/custom-dashboards) aggregate the eligible structured data for their configured question. A chart's contributing-deal count comes from those records, rather than an AI extrapolating from a few retrieved excerpts. Source excerpts still matter: use them to explain a measured pattern and verify the classifications behind it.
-
-### Spend less time and fewer tokens re-reading sources
-
-[Extractors](/platform/explain/extractors) do the recurring reading and classification when deal events trigger them. Later questions can start with saved findings and aggregates, then retrieve the specific evidence needed for explanation. That reduces the source text an agent needs to process repeatedly and can make recurring questions faster and less token-intensive.
-
-The work is moved into preprocessing and reused; extraction itself still consumes credits. A new question that was not captured by your extractors may need additional document research. The savings depend on the question, coverage, and how often the same results are reused.
-
-### Make answers more consistent and checkable
-
-A published extractor applies the same instructions and output fields across deals. A shared ontology makes categories comparable. Structured calculations handle the counts, while supporting evidence lets your team inspect why a deal received a classification.
-
-This improves the basis for accurate answers: the agent can reason from defined categories and calculated results rather than inventing a total from sampled passages. Extraction can still miss or misclassify evidence. Preview representative deals, review findings, and refine definitions when the results do not match what buyers said.
+## How it works
 
 ```mermaid
-flowchart TD
-  A[Calls, emails, CRM and documents] --> B[Extractors process evidence on configured events]
-  O[Ontology definitions] --> B
-  B --> C[Saved structured findings with evidence]
-  C --> D[Count and compare eligible deals]
-  D --> E[Answer recurring questions]
-  E --> F[Retrieve targeted evidence to explain why]
+flowchart LR
+  A[Connect deals] --> B[Choose what to capture]
+  B --> C[Choose when it runs]
+  C --> D[Check the results]
+  D --> E[Ask, chart, and share]
 ```
 
-Each extractor has its own instructions, output fields, model settings, triggers, and deal conditions. An ontology supplies shared categories; the extractor supplies the analysis that uses them. A score-only extractor can work without an ontology. Extractors replace Custom Answers and Custom Metrics.
-
-## Choose what to analyze
-
-| Need | Example extractor | Outputs |
-| --- | --- | --- |
-| Understand objections | Buyer objections | Objection category, buyer wording, stakeholder, resolution status |
-| Track buyer workflows | Use cases | Workflow category, current process, desired outcome |
-| Assess qualification | Qualification scorecard | Multiple scores with explicit rubrics |
-| Explain why buyers act now | Buying triggers | Event category, stated deadline, business impact |
-
-Start with a decision you need to make. For example, to improve objection handling, capture the specific concern, whether it was resolved, and evidence of the buyer's response. Avoid a broad instruction such as “analyze sales quality.”
-
-## Built-in analysis
-
-Hindsight provides **Summary**, **Decision drivers**, **Competitors**, and **Features**. Hindsight manages their models, analysis strategies, and output fields. You can edit their triggers and deal conditions and manage catalog values where applicable.
-
-Optional built-ins can be disabled for automatic analysis by removing their triggers. **Summary is an exception:** the current product requires it on deal import and every stage change. A missing Summary may also be generated as a prerequisite for another extractor.
-
-Default assessments such as Product Fit and Sales Execution are also available as metric catalog entries. Review which assessments your workspace has configured rather than assuming every score runs on every deal.
-
-## Configure and review
+## Set up deal analysis
 
 <Steps>
-  <Step title="Connect deal evidence">
-    Connect your [sales data](/platform/collect/sales-data) and check that representative deals have the context needed for analysis.
+  <Step title="Connect your sources">
+    Start with your CRM: [Salesforce](/integrations/salesforce-integration) or [HubSpot](/integrations/hubspot-integration). Then add call tools such as [Gong](/integrations/gong), so Hindsight can read what buyers said.
+
+    Choose which deals to import and which properties to read in [CRM settings](https://app.usehindsight.com/settings/properties). If your data lives somewhere else, [send it yourself](/integrations/sync-your-data).
   </Step>
-  <Step title="Define the extractor">
-    Choose its instructions, fields, and one or multiple findings. Work with Hindsight support on [ontologies](/platform/explain/ontologies) for consistent categories.
+  <Step title="Check what Hindsight captures">
+    Five extractors are ready from the start: **Summary**, **Decision drivers**, **Competitors**, **Features**, and **Discovery**. See [What Hindsight extracts](/platform/explain/what-hindsight-extracts).
+
+    Add your competitors and features so Hindsight can recognize them. Then review your [ontologies](/platform/explain/default-ontologies), the shared names used to group findings.
   </Step>
-  <Step title="Choose when it runs">
-    Set independent event triggers and optional deal conditions. Review the model and displayed credits per run before publishing.
+  <Step title="Add what's missing">
+    In [Extractors](https://app.usehindsight.com/extractors), use a template for objections, personas, buying triggers, or use cases. You can also build one with AI or start from scratch.
   </Step>
-  <Step title="Test and publish">
-    Preview on representative deals, check the evidence and missing-information behavior, then publish. Draft definitions are not used for analysis.
+  <Step title="Choose when each one runs">
+    An extractor can run when a deal is imported, changes stage, closes, or gets a new document, among other [triggers](/platform/explain/extractors#independent-triggers-and-schedules). Each completed run uses [credits](/platform/explain/credits), shown before you publish.
+  </Step>
+  <Step title="Preview, then publish">
+    Preview on a won deal, a lost deal, and one with little information. Previews are free and don't save findings. Drafts never run.
   </Step>
 </Steps>
 
-Read the [Extractor configuration guide](/platform/explain/extractors) for output types and practical setups. See [Deal Credits and migration](/platform/explain/credits) to estimate usage before enabling triggers.
+## Decide what to capture
+
+Start with a decision your team needs to make, not a topic.
+
+| You want to | Capture |
+| --- | --- |
+| Improve how reps handle objections | The specific concern, who raised it, and whether it was resolved |
+| Understand what buyers need | The workflow, how they do it today, and the outcome they want |
+| Know why buyers act now | The event, its deadline, and the effect on their business |
+| Coach on qualification | Scores with a clear definition of each level |
+
+"Analyze sales quality" is too broad to give consistent results. "Did the buyer confirm a budget, and who confirmed it?" works.
 
 ## Use the results
 
-Review individual findings and supporting evidence before drawing conclusions. Use [Custom Dashboards](/guides/custom-dashboards) for recurring questions and ask agents for deeper explanations. Save HTML reports and dashboard snapshots in [Artifacts](/guides/pages).
+| To | Use |
+| --- | --- |
+| Understand one deal | Open it in [Deals](https://app.usehindsight.com/deals) |
+| Ask a question | [Chat](https://app.usehindsight.com/chat), or [your own AI assistant](/integrations/mcp) |
+| Track a number over time | [Custom Dashboards](/guides/custom-dashboards) |
+| Spot patterns you didn't look for | [Insights](https://app.usehindsight.com/explore/insights) |
+| Learn from similar past deals | [Deal matching](/platform/explain/deal-matching) |
+| Get a regular report | [Workflows](/guides/recipes) |
+| Help a rep act | [Plays](/guides/plays) |
 
-## Existing workspaces
+## From conversations to measurable answers
 
-Existing customers are scheduled to migrate at the **end of January 2027**, with individual credit allowances converted at **10 new credits per legacy credit**. Work with Hindsight on configuration conversion and schedule review; the credit transition and individual extractor conversion are separate steps.
+Hindsight can count findings because each one is saved with a shared name. That's different from searching for examples, which shows you what was said but not how often.
 
-For reference during transition, the original [Custom Answers](/platform/explain/answers), [Custom Metrics](/platform/explain/metrics), and [legacy Win-Loss Dashboard](/platform/analytics) guides remain available at their existing URLs.
+Suppose you ask about 200 enterprise deals. In this fictional example, 180 have been analyzed for objections, and 45 of those have an unproven ROI objection.
+
+| Question | Answer |
+| --- | --- |
+| How many deals had this objection? | 45. Each deal counts once, even if it came up in several calls. |
+| What share is that? | 45 of 180 analyzed deals, or 25%. |
+| What's missing? | 20 deals haven't been analyzed, so you don't know about them. |
+| What did buyers say? | Open the 45 deals and read the evidence. |
+
+Before you share a percentage, check the filters, how many deals were analyzed, and a few of the sources. One deal can have several objections, so the percentages can add up to more than 100%.
+
+See [How Hindsight finds evidence](/platform/explain/finding-evidence).
+
+## Check the quality
+
+Extraction can miss things or put them in the wrong category. When a result looks wrong:
+
+- **Read the evidence.** Does it support the finding?
+- **Check the definition.** If two categories overlap, make the difference clearer in the [ontology](/platform/explain/ontologies).
+- **Check the instructions.** Say what to leave out as well as what to include.
+- **Check the source.** The call or email may not be [in Hindsight yet](/integrations/how-data-sync-works#if-something-is-missing).
+
+Changes apply to future runs. Findings you already have stay as they are until the extractor runs on that deal again.
+
+## If you used Custom Answers or Custom Metrics
+
+Extractors replace both. Existing workspaces are scheduled to move at the **end of January 2027**, and each existing credit becomes **10 new credits**. Converting your extractors is a separate step. See [credits and migration](/platform/explain/credits#migration-faq) and [how to migrate](/platform/explain/extractors#migrating-custom-answers-and-custom-metrics).
+
+Until then, the earlier guides are still available: [Custom Answers](/platform/explain/answers), [Custom Metrics](/platform/explain/metrics), and the [legacy Win-Loss Dashboard](/platform/analytics).
