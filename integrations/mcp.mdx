@@ -88,9 +88,25 @@ Claude's current [connector troubleshooting guide](https://support.claude.com/en
 
 ## Available tools
 
-The connector includes tools for deal research, competitive knowledge, document evidence, and quantitative analysis. Your assistant can discover their schemas; you do not need to name each tool in your prompts.
+Your assistant chooses tools for you. Knowing the main ones helps you ask for the right kind of answer:
 
-For developers and advanced workflows, see the [MCP tool reference](/integrations/mcp-tools). A typical data-analysis sequence is `pull_schema` → `create_dataset` → `run_sandbox_dataset_analysis`.
+| To get | Ask your assistant to | Main tools |
+| --- | --- | --- |
+| A number | Count saved findings | `get_observation_catalog`, `query_observations` |
+| Quotes and examples | Search deal documents | `search_across_deals`, `search_deal_documents` |
+| Deal progress by stage | Check pipeline analytics | `get_pipeline_analytics` |
+| Similar past deals | Find comparable deals | `search_comparable_deals` |
+| A custom calculation or chart | Build a dataset and analyze it | `pull_schema`, `create_dataset`, `run_sandbox_dataset_analysis` |
+| Competitor positioning | Search battlecards and saved intel | `search_competitive_assets`, `search_competitive_intel` |
+| New records or documents in Hindsight | Create or upload them (admins by default) | `create_account`, `create_deal`, `upload_deal_document` |
+
+See the [MCP tool reference](/integrations/mcp-tools) for every tool, when to use it, and who can use it.
+
+## What to expect
+
+- **It can miss things.** The assistant decides what to search for, so results vary from run to run. Ask which deals it reviewed.
+- **It sees only what your account can see.** Your role and your workspace's settings decide which tools it gets.
+- **It doesn't keep deals up to date.** To do that, set up [data sync](/integrations/how-data-sync-works).
 
 ## Direct API
 

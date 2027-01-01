@@ -120,6 +120,9 @@ Find, triage, and read individual deals and their underlying documents.
 | `search_across_deals` | Search all deal documents across the entire pipeline. |
 | `search_deal_documents` | Deep search within specific deals. |
 | `pull_full_document` | Fetch full document content by ID when retrieved chunks aren't enough. |
+| `get_observation_catalog` | List your extractors, fields, and values before querying findings. |
+| `query_observations` | Count, compare, or list saved findings across deals. |
+| `get_pipeline_analytics` | See how deals move through stages and where they're lost. |
 
 ### Competitive intelligence
 
@@ -159,6 +162,8 @@ Build and analyze structured datasets from the deal grid for win-rate, trend, an
 
 | Tool | Description |
 |---|---|
+| `create_account` | Create an account in Hindsight, or reuse the one with the same name. |
+| `create_deal` | Create a deal that isn't in your CRM, or reuse the one with the same name. |
 | `upload_deal_document` | Attach a document to a deal — pass the text directly or a downloadable file URL. |
 | `upload_to_knowledge_base` | Upload your company's docs, playbooks, case studies, or approved messaging to the knowledge base. |
 | `upload_competitive_intel` | Save competitor pricing, positioning, feature notes, or gathered news to the knowledge base. |
@@ -168,7 +173,7 @@ Tool availability is role-based. By default, workspace admins can use every tool
 </Note>
 
 <Note>
-  The canonical tool list is generated from the live MCP server. Names and parameters can change between releases — call `tools/list` against the [MCP endpoint](/integrations/mcp) for the exact current surface.
+  See the [MCP tool reference](/integrations/mcp-tools) for when to use each tool. The canonical tool list is generated from the live MCP server. Names and parameters can change between releases — call `tools/list` against the [MCP endpoint](/integrations/mcp) for the exact current surface.
 </Note>
 
 ---

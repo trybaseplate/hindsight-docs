@@ -75,7 +75,8 @@
       {
         "group": "MCP",
         "pages": [
-          "integrations/mcp"
+          "integrations/mcp",
+          "integrations/mcp-tools"
         ]
       },
       {
