@@ -1,0 +1,100 @@
+---
+title: "What Hindsight Extracts"
+description: "See what Hindsight captures from every deal, and how those findings connect."
+icon: "list-check"
+---
+
+Hindsight reads the calls, emails, CRM records, and documents on a deal and saves what it learns as **findings**. A finding is one specific thing that happened in one deal, with the evidence behind it: *Maya in Finance said the business case isn't strong enough yet.*
+
+Findings come from [extractors](/platform/explain/extractors). Every workspace starts with five that Hindsight manages for you, and you can add more from templates or build your own.
+
+## Built-in extractors
+
+| Extractor | Question it answers | What it saves |
+| --- | --- | --- |
+| **Summary** | What happened in this deal? | The story of the deal and its outcome |
+| **Decision drivers** | What influenced the decision? | Each driver, whether it helped or hurt you, how much influence it had, and why |
+| **Competitors** | Who else was considered? | Outcome, positioning, your differentiators, threat level, and whether they were the primary competitor or the incumbent |
+| **Features** | Which capabilities mattered? | The buyer's reaction, influence from 0 to 10, impact, product, and product area |
+| **Discovery** | What else is worth knowing? | Specific observations and why they matter, including ones that don't fit a category you already track |
+
+Hindsight manages the instructions, model, and output fields for these five. You choose when they run and which deals they run on. Each completed run uses one [credit](/platform/explain/credits). **Summary** always runs on import and on every stage change, because other analysis builds on it.
+
+### How Discovery is different
+
+The other extractors look for something specific. Discovery looks for anything useful about buyers, workflows, triggers, objections, competitors, product feedback, and decisions.
+
+It then tags each observation with matching values from your [ontologies](/platform/explain/default-ontologies). If nothing matches, it keeps the observation anyway. That makes Discovery the best place to notice a theme before you've decided to track it.
+
+For example, suppose several buyers mention that their procurement team now requires an AI policy review. You may not have a category for that yet. Discovery can still record it in each deal, so the pattern can show up in Insights.
+
+<Note>
+New workspaces run Discovery on import and on stage changes. In older workspaces, Discovery may be listed without a trigger. Open it in [Extractors](https://app.usehindsight.com/extractors) to choose when it runs.
+</Note>
+
+## Extractors you can add from a template
+
+Open [Extractors](https://app.usehindsight.com/extractors), create a new extractor, and choose **Use a template**.
+
+| Template | Question it answers | Details it captures |
+| --- | --- | --- |
+| **Objections** | What could stop this purchase? | Specific requirement, who raised it, buyer wording, resolution status, your response, whether it blocks the purchase |
+| **Personas** | Who is involved, and what do they own? | Name, job title, responsibilities, decision role, priorities, spending authority |
+| **Buying triggers** | Why is the buyer looking now? | Event, date, deadline, affected team, business impact, urgency |
+| **Use cases** | What job does the buyer need done? | Workflow, who owns it, current approach, desired outcome, success criteria |
+
+Templates ask for explicit buyer evidence. A seller's guess isn't enough, and a field stays empty when the evidence doesn't support it.
+
+If you need something else, such as a qualification scorecard, [build your own extractor](/platform/explain/extractors#configure-your-own-extractor).
+
+## How findings connect
+
+Findings are more useful together than apart. Hindsight connects them in three ways.
+
+```mermaid
+flowchart LR
+  E[Calls, emails, CRM and documents] --> X[Extractors]
+  O[Ontologies: shared names] --> X
+  X --> F[Findings with evidence]
+  F --> L[Linked within a deal]
+  F --> C[Counted across deals]
+  F --> I[Grouped into insights]
+```
+
+**Within a deal.** An objection can link to the persona who raised it, the use case it affects, and the buying trigger behind it. Hindsight makes the link only when the evidence connects them. Two things mentioned in the same deal aren't linked just because they're both there.
+
+**Across deals.** Extractors use the same [ontology](/platform/explain/ontologies) values in every deal. "We can't justify the spend" and "prove the ROI" both become *Unproven business impact*, so you can count and compare them.
+
+**Into insights.** [Insights](https://app.usehindsight.com/explore/insights) looks for patterns across findings, including Discovery observations that say similar things without sharing a tag. Each insight links to the deals behind it. Admins can start a review or schedule one each night.
+
+### Example: one sentence, several findings
+
+Consider this fictional line from a call with a security lead:
+
+> "Our audit is in March, and we can't move forward without audit logs. The tool we have now doesn't offer them either."
+
+| Extractor | Possible finding |
+| --- | --- |
+| Buying triggers | New compliance or audit deadline, in March |
+| Objections | Missing audit logs; blocks the purchase |
+| Personas | Security, risk and compliance |
+| Features | Audit logs; important to this buyer |
+
+Now you can ask which deals have an audit deadline *and* a missing security capability, then open each one and read the original words.
+
+## What a missing finding means
+
+A missing finding means Hindsight has nothing saved. It doesn't prove the buyer never raised the issue. The extractor may not have run on that deal, the call may not be in Hindsight, or the evidence may have been too thin.
+
+Before you quote a percentage, check how many deals were actually analyzed. See [a worked example](/guides/deal-analysis#from-conversations-to-measurable-answers).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Default ontologies" icon="shapes" href="/platform/explain/default-ontologies">
+    See the starting values for objections, personas, triggers, and more.
+  </Card>
+  <Card title="Extractors" icon="layer-group" href="/platform/explain/extractors">
+    Choose fields, instructions, models, and triggers.
+  </Card>
+</CardGroup>

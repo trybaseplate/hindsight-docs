@@ -1,0 +1,107 @@
+---
+title: "How Data Sync Works"
+description: "See what Hindsight brings in, how often it updates, and how calls reach the right deal."
+icon: "arrows-rotate"
+---
+
+Hindsight's answers are only as current as the data behind them. This page explains what syncs, when, and what to check if something is missing.
+
+## Three ways to bring data in
+
+| | How it works | Use it when |
+| --- | --- | --- |
+| **Team integrations** | An admin connects your CRM and call tools once. Hindsight keeps them current. | You use Salesforce, HubSpot, Gong, or another supported tool |
+| **Send it yourself** | Your own script or app sends records through the API or webhooks. | Your data lives somewhere Hindsight doesn't connect to, or you want full control |
+| **Test with MCP** | AI searches tools connected to your own account and adds the deals it can verify. | You want to try Hindsight with a few deals first |
+
+You can combine them. Testing with MCP doesn't start an ongoing sync, so switch to one of the others when you want every deal kept up to date. To send your own data, see [Send your own data](/integrations/sync-your-data).
+
+## How often each source updates
+
+| Source | What updates | How often |
+| --- | --- | --- |
+| Salesforce and HubSpot | Everything on imported deals, plus new deals that match your import rules | Every 12 hours |
+| Salesforce and HubSpot | Stages and properties on deals already imported | Every 12 hours, or as often as every 15 minutes on the Enterprise plan |
+| Call tools | Calls that belong to synced deals | With the 12-hour sync |
+| Snowflake | New and existing deals, with calls, contacts, and products from your tables | Every 12 hours, or as often as every 15 minutes on the Enterprise plan |
+| Google Drive | Library documents imported from Drive | Daily |
+| API and webhooks | Whatever you send | When you send it |
+
+### Change the schedule
+
+Every plan syncs every 12 hours. On the **Enterprise plan**, admins can choose a faster schedule: every 6 hours, 3 hours, 1 hour, 30 minutes, or 15 minutes. Connect your CRM or Snowflake first.
+
+For Salesforce and HubSpot, a faster schedule updates **stages and properties** and can start plays sooner. Calls, documents, and new deals still follow the 12-hour sync.
+
+For Snowflake, the schedule covers everything. Syncing more often also runs your Snowflake warehouse more often.
+
+## Which deals come in
+
+Connecting your CRM doesn't import everything. You choose the deals, and Hindsight reads those deals and the accounts, contacts, and activity connected to them.
+
+To bring in new deals automatically, set import rules. Without them, Hindsight updates the deals you've already imported but doesn't look for new ones. Admins choose which objects and properties Hindsight reads in [CRM settings](https://app.usehindsight.com/settings/properties).
+
+## When a deal stops updating
+
+The 12-hour sync skips a deal once its **close date is more than 30 days in the past**.
+
+<Warning>
+This uses the close date, not the stage. An open deal with an old close date stops getting new calls and documents. Keep close dates current in your CRM.
+</Warning>
+
+If you're on a faster Enterprise schedule, Hindsight still picks up stage and property changes on older deals.
+
+## How calls reach the right deal
+
+| Source | How Hindsight matches it |
+| --- | --- |
+| Gong | The link between the call and the deal in your CRM, then the emails of the deal's contacts |
+| Clari | The emails of the deal's contacts |
+| API and webhooks | The deal or account you name, then the participants and their email domains |
+
+Gong and Clari calls also have to fall within the deal's dates, **up to its close date**. Hindsight imports the transcript, not the recording.
+
+Matching depends on your CRM. If the people on a call aren't contacts on the deal, and the call isn't linked to it, Hindsight can't tell where it belongs.
+
+### If you send your own data
+
+Calls, emails, and notes that don't match a deal or account are kept for 12 months. Hindsight tries again when a related deal, account, or contact arrives, so the order you send things in doesn't matter. Review them in [Data pipeline](https://app.usehindsight.com/data-pipeline).
+
+## Syncing and analyzing are separate
+
+Syncing brings data in. [Extractors](/platform/explain/what-hindsight-extracts) then analyze it, each on its own triggers.
+
+```mermaid
+flowchart LR
+  A[CRM, calls and documents] -->|Sync schedule| B[Deal in Hindsight]
+  B -->|Extractor triggers| C[Findings]
+  B -->|Play triggers| D[Recommendation for the rep]
+```
+
+So a new call can be on a deal before its findings change. If an extractor doesn't run on new documents, that call won't update its findings until another trigger starts it.
+
+## What Hindsight writes back
+
+Nothing, unless you turn it on. Writing to your CRM is optional and off by default. When it's on, Hindsight updates only the deal fields you choose. It never changes your Gong or Clari calls.
+
+## If something is missing
+
+| What you see | What to check |
+| --- | --- |
+| A new deal isn't there | Does it match your import rules? New deals can take up to 12 hours. |
+| A stage is out of date | When did the last sync run? Enterprise workspaces can choose a faster schedule. |
+| A call isn't on its deal | Are the buyers on the call contacts on the deal? Was the call before the close date? |
+| An open deal stopped updating | Is its close date more than 30 days ago? |
+| The call is there, but the findings aren't | Does the extractor run on new documents? |
+| Nothing is syncing | Is the integration still connected, and is your subscription active? |
+
+If that doesn't solve it, contact [Hindsight support](mailto:support@usehindsight.com) with a link to the deal.
+
+## Set up a source
+
+<CardGroup cols={2}>
+  <Card title="Salesforce" icon="salesforce" href="/integrations/salesforce-integration" />
+  <Card title="HubSpot" icon="hubspot" href="/integrations/hubspot-integration" />
+  <Card title="Gong" icon="phone" href="/integrations/gong" />
+  <Card title="Send your own data" icon="code" href="/integrations/sync-your-data" />
+</CardGroup>

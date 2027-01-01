@@ -36,12 +36,22 @@
         ]
       },
       {
+        "group": "How Hindsight Works",
+        "pages": [
+          "integrations/how-data-sync-works",
+          "platform/explain/what-hindsight-extracts",
+          "platform/explain/finding-evidence",
+          "platform/explain/deal-matching",
+          "platform/explain/agents-and-triggers"
+        ]
+      },
+      {
         "group": "Analysis",
         "pages": [
           "guides/deal-analysis",
-          "deals-quickstart",
           "platform/explain/extractors",
           "platform/explain/ontologies",
+          "platform/explain/default-ontologies",
           "guides/custom-dashboards",
           "platform/explain/credits"
         ]
@@ -123,6 +133,12 @@
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/deals-quickstart",
+      "destination": "/guides/deal-analysis"
+    }
+  ],
   "logo": {
     "light": "/logo/dark.png",
     "dark": "/logo/light.svg"
