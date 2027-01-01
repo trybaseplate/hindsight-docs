@@ -1,0 +1,120 @@
+---
+title: "How Agents and Triggers Work"
+description: "See what runs in Hindsight, what starts it, and what it's allowed to do."
+icon: "robot"
+---
+
+Several parts of Hindsight use AI, and each starts in a different way. Some run when a deal changes, some on a schedule, and some only when you ask.
+
+## At a glance
+
+| | Starts when | What it does | Where you see it |
+| --- | --- | --- | --- |
+| [Extractors](#extractors) | Something happens to a deal | Saves findings | The deal, dashboards, and Insights |
+| [Plays](#plays) | Something happens to a deal, or a meeting is coming up | Recommends a next step to the rep | Slack or email |
+| [Workflows](#workflows) | A schedule, or **Run now** | Researches, updates deals, or plans plays | Slack, email, or the Library |
+| [Chat](#chat) | Someone asks | Answers with sources | Hindsight or Slack |
+| [Setup assistant](#setup-assistant) | Someone chooses **Build with AI** | Drafts a play, workflow, extractor, or ontology | The draft you're editing |
+| [Your own AI assistant](#your-own-ai-assistant) | You ask Claude, ChatGPT, or another client | Uses Hindsight's tools | That assistant |
+
+## Which one should I use?
+
+| You want to | Use |
+| --- | --- |
+| Capture the same information from every deal | An extractor |
+| Help a rep when something happens in their deal | A play |
+| Get a report every Monday | A workflow |
+| Answer a question once | Chat |
+| Use deal evidence in a tool you already work in | MCP |
+
+They build on each other. An extractor can capture a competitor's name, a play can use it to decide which deals qualify, and a workflow can report on all of them each week.
+
+## Extractors
+
+An extractor reads a deal and saves findings. It can run when:
+
+- a deal is imported
+- a new document arrives
+- a deal changes stage, or enters a stage you choose
+- a deal closes
+- a property you choose changes
+- a deal starts to match conditions you set
+
+Extractors run on events, not on a timer. Each has its own triggers, so a new call can update objections without running everything else. Each completed run uses [credits](/platform/explain/credits).
+
+See [What Hindsight extracts](/platform/explain/what-hindsight-extracts).
+
+## Plays
+
+A play researches one deal and recommends a next step to the rep. It can start when:
+
+- a deal is created
+- a deal enters a stage
+- a deal closes won or closes lost
+- a deal stays in the same open stage for a number of days
+- a CRM property changes
+- a calendar meeting is coming up
+
+You can add a delay, such as 90 days after a loss. For closed deals, the delay counts from the close date. You can also limit a play to certain deals. Plays that start before a meeting go to the person whose calendar it's on.
+
+Nothing goes to a buyer on its own. The rep decides what to do with the recommendation.
+
+<Note>
+CRM triggers depend on [data sync](/integrations/how-data-sync-works). If a stage changes in Salesforce, the play starts after Hindsight next checks Salesforce. Plays for upcoming meetings also need a **Send me plays** workflow, which looks at your calendar.
+</Note>
+
+See [Sales Plays](/guides/plays).
+
+## Workflows
+
+A workflow runs on a schedule or when someone selects **Run now**. There are three kinds:
+
+| Kind | What it does |
+| --- | --- |
+| **Analyze and report** | Looks across your workspace's deals and writes up what it finds |
+| **Keep my deals up to date** | Adds context from your calendar, email, and connected tools to your own open deals |
+| **Send me plays** | Sends plays that are turned on, when they're useful for your own deals |
+
+You can give a workflow a **skill**, which is a saved set of instructions for a job. See [Skills and Workflows](/guides/recipes).
+
+## Chat
+
+Chat answers questions using your deals, Library, and competitor information, and links to its sources. It can also create reports and other documents. See [How Hindsight finds evidence](/platform/explain/finding-evidence).
+
+## Setup assistant
+
+When you create a play, workflow, extractor, or ontology, **Build with AI** opens a chat that looks at your deals, asks questions, and fills in a draft.
+
+It can't save, publish, turn on, or send anything. You review the draft and take the last step. Admins and managers can use it for everything. Members can use it for workflows. Admins can review past conversations in **Setup assistant**.
+
+## Your own AI assistant
+
+**MCP** is a standard way for AI assistants to use other tools. Connect Hindsight to Claude, ChatGPT, or another client, and it can search deals, count findings, and read documents for you.
+
+Keep these limits in mind:
+
+- **It can miss things.** The assistant decides what to search for, so results vary from run to run.
+- **It sees only what your account can see.** Your role and your workspace's settings decide which tools are available.
+- **It doesn't keep deals up to date.** Connecting an assistant doesn't start a sync.
+
+If you're building software and want a finished answer from Hindsight, use the [REST API](/integrations/api) instead. See [Connect Hindsight to your AI assistant](/integrations/mcp).
+
+## Who can set things up
+
+| | Admins and managers | Members |
+| --- | --- | --- |
+| Extractors, ontologies, and matching rules | Yes | No |
+| Plays | Yes | No |
+| Workflows | Yes | Only **Keep my deals up to date** and **Send me plays** |
+| Chat | Yes | Yes |
+
+## Why didn't it run?
+
+| What to check | Applies to |
+| --- | --- |
+| Is it turned on, or published? Drafts never run. | Plays, workflows, extractors |
+| Has the change reached Hindsight yet? | Plays, extractors |
+| Does the deal match the conditions? | Plays, extractors |
+| Did the deal already match? Conditions start a run when a deal *begins* to match. | Extractors |
+| Do you have credits left? | Extractors |
+| Is the source or Slack still connected? | Plays, workflows |

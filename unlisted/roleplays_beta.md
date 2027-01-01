@@ -26,7 +26,6 @@ Start by setting up the basics of your roleplay scenario:
 - **Scenario**: Define the competitive situation and context (e.g., "This is a discovery call. Sarah has previously been on a call with Hooli so we don't have first stab at this. She booked a call from our landing page and we don't have a strong relationship yet.")
 - **Goals**: Set clear objectives for what the rep should accomplish in the conversation (e.g. "Lay some landmines and position us as the trusted vendor. Book a demo with clear next steps before leaving the call.")
 
-<img src="/images/roleplays/create_roleplay.png" alt="Create roleplay interface" />
 
 ### 2. Select Base Deals
 
@@ -46,7 +45,6 @@ The rubric determines how reps will be evaluated:
 - Define what "good" looks like for each aspect of the conversation
 - The rubric will reflect the competitive positioning and key messages from your existing assets
 
-<img src="/images/roleplays/roleplay_rubric.png" alt="Roleplay rubric editor" />
 
 ### 4. Share and Track
 
@@ -64,13 +62,11 @@ Once your roleplay is ready:
 
 See how your reps performed with detailed transcripts and responses:
 
-<img src="/images/roleplays/roleplay_responses.png" alt="Roleplay responses and transcript" />
 
 #### Review Automated Grading
 
 Each session is automatically graded based on your rubric:
 
-<img src="/images/roleplays/roleplay_grading.png" alt="Roleplay grading results" />
 
 ## We Want Your Feedback
 

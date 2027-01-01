@@ -1,0 +1,87 @@
+---
+title: "How Hindsight Finds Evidence"
+description: "Understand how Hindsight looks things up, so you can ask better questions and check the answers."
+icon: "magnifying-glass"
+---
+
+When you ask a question, Hindsight doesn't read every call from the start. It chooses a way to look things up, gathers evidence, and then answers. Knowing the options helps you ask for the one you need.
+
+## Four ways it looks things up
+
+| Your question | What Hindsight does | Good for |
+| --- | --- | --- |
+| "Which enterprise deals did we lose last quarter?" | **Filters deals** by stage, amount, date, owner, region, and other fields | Building a list |
+| "How many deals had an SSO objection?" | **Counts findings** already saved by your [extractors](/platform/explain/what-hindsight-extracts) | Numbers and comparisons |
+| "Who has asked about data residency?" | **Searches all deal documents** for passages about the topic | Finding examples |
+| "What did Acme say about pricing?" | **Searches within specific deals** | Quotes and details |
+
+Hindsight often combines them. For "Why are we losing enterprise deals on security?", it might filter to enterprise losses, count the security objections, then search those deals for quotes that explain them.
+
+To find past deals that resemble one deal, it uses [deal matching](/platform/explain/deal-matching).
+
+## How search works
+
+Search looks for meaning as well as exact words. A search for "worried about rollout time" can find "we don't have anyone to run the implementation."
+
+Documents are split into passages. Hindsight gathers the passages that could answer your question, puts the most relevant first, and reads those. If a passage isn't enough, it can open the whole document.
+
+That makes search good at finding evidence, but not at counting. It returns the best passages, not every one.
+
+## Counting and searching are different
+
+This is the most common cause of a misleading answer.
+
+| | Counting findings | Searching documents |
+| --- | --- | --- |
+| Looks at | Every analyzed deal that fits your filters | The most relevant passages |
+| Answers | How many, how often, compared with what | What was said, by whom, and why |
+| Limited by | Which extractors ran on which deals | How the question was worded |
+
+If an answer says "most buyers mention price" after a search, that describes the passages it read. Ask for a count to measure it:
+
+> "Count the lost deals with a budget objection last quarter. Tell me how many deals were analyzed, then show three examples."
+
+If no extractor captures what you want to count, [add one](/platform/explain/extractors). Hindsight can still search for examples in the meantime.
+
+## Where else it looks
+
+Evidence doesn't only come from deals. Depending on the question, Hindsight can also use:
+
+- **Your Library:** approved battlecards, product documents, and playbooks. See [Build your Library](/guides/knowledge-base-setup).
+- **Saved intel:** competitor pages and documents your workspace follows.
+- **The web:** current public information. Treat this as less certain than your own approved content.
+
+## Check an answer
+
+Answers link to their sources. Before you share one:
+
+<Steps>
+  <Step title="Open the source">
+    Check that the passage supports the claim, and whether a buyer or a seller said it.
+  </Step>
+  <Step title="Check which deals were included">
+    Ask which filters were used and how many deals matched.
+  </Step>
+  <Step title="Check the coverage">
+    For a percentage, ask how many of those deals had been analyzed.
+  </Step>
+</Steps>
+
+## When Hindsight finds nothing
+
+"I couldn't find that" isn't the same as "it didn't happen." Common reasons:
+
+| Reason | What to do |
+| --- | --- |
+| The call or email isn't in Hindsight | Check the deal's documents. See [How data sync works](/integrations/how-data-sync-works). |
+| The deal hasn't been analyzed | Check when the extractor runs, or run it on that deal. |
+| The question is broad | Name the deal, competitor, segment, or time period. |
+| Buyers use other words | Try their wording, and add it to your [ontology](/platform/explain/ontologies) as an alias. |
+
+## Ask better questions
+
+| Instead of | Try |
+| --- | --- |
+| "Why do we lose?" | "What were the top decision drivers in enterprise deals we lost last quarter?" |
+| "Do buyers like our pricing?" | "Count pricing objections by segment this year, then quote two from each." |
+| "Tell me about Acme" | "Summarize open objections in the Acme deal, and who raised each one." |

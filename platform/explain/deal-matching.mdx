@@ -1,0 +1,105 @@
+---
+title: "How Deals Are Matched"
+description: "Learn how Hindsight finds past deals that resemble the one you're working on."
+icon: "code-compare"
+---
+
+When you're working a deal, the most useful precedent is a past deal that faced the same competitor, needed the same capabilities, and turned on the same issues. **Deal matching** finds those deals and shows why they match.
+
+You'll see matches under **Similar deals** on a deal, and when you ask about similar deals in chat. AI assistants connected through [MCP](/integrations/mcp) can look them up with `search_comparable_deals`.
+
+<Note>
+The score measures how similar two deals are. It isn't the chance of winning.
+</Note>
+
+## How the built-in rule works
+
+Hindsight compares deals on five signals. Each has a weight, and the weights add up to 100.
+
+| Signal | Weight | What counts as similar |
+| --- | ---: | --- |
+| Competitors | 30 | The same competitors. Sharing a competitor category earns partial credit. |
+| Features | 30 | The same features. Sharing a product or product area earns partial credit. |
+| Decision drivers | 20 | The same drivers. Sharing a driver group earns partial credit. |
+| Deal type | 10 | The same type, such as new business. |
+| Deal story | 10 | Summaries that describe similar situations, even in different words. |
+
+It returns up to 10 deals that score at least 25%, with the closest first. It can return open deals as well as closed ones.
+
+### Example
+
+These two fictional deals are both new business:
+
+| Signal | Your deal | Past deal | Result |
+| --- | --- | --- | --- |
+| Competitors | Acme | Acme, Globex | Strong: shares Acme |
+| Features | Audit logs, SSO | SSO | Strong: shares SSO |
+| Decision drivers | Security / Compliance | Pricing Clarity | None in common |
+| Deal type | New business | New business | Same |
+| Deal story | Regulated buyer replacing an old tool | Bank moving off a legacy system | Similar |
+
+The past deal ranks well even though it turned on price. Open it to see which parts of the comparison are useful to you.
+
+A longer list doesn't ruin a match. If your deal has one competitor and the past deal had three, sharing that one still counts for a lot.
+
+## Create your own rules
+
+Create a rule when "similar" means something different for part of your business. Enterprise deals might depend on security, while renewals depend on usage.
+
+Admins and managers can open [Deal matching](https://app.usehindsight.com/ontology/deal-matching) and select **Create rule**.
+
+<Steps>
+  <Step title="Pick a deal to test with">
+    Choose one you know well, so you can tell whether the matches make sense. Results update as you change the rule.
+  </Step>
+  <Step title="Choose which deals use the rule">
+    **Source filters** pick the deals you want matches *for*, such as open enterprise deals.
+  </Step>
+  <Step title="Choose which deals it can return">
+    The **candidate pool** can be all other deals, closed deals only, won deals only, or lost deals only.
+  </Step>
+  <Step title="Set the signals">
+    Give important signals more weight. You can add region, deal size, CRM properties, and findings from your own extractors.
+  </Step>
+  <Step title="Mark anything required">
+    A deal without a required signal is never returned. For competitors, features, and drivers, one item in common, or a shared group, is enough.
+  </Step>
+  <Step title="Check the matches, then save">
+    When you save, set a priority and choose whether the rule is on.
+  </Step>
+</Steps>
+
+### Which rule is used
+
+Only one rule applies to a deal:
+
+1. Hindsight finds the rules that are on and whose source filters match the deal.
+2. It uses the one with the **highest priority**. If two tie, it uses the older one.
+3. If you have no rules on, it uses the built-in rule.
+
+<Warning>
+If you have rules on but none fits a deal, that deal gets **no matches**. The built-in rule doesn't fill the gap. Add a low-priority rule without source filters to cover everything else.
+</Warning>
+
+## Why a deal has few or no matches
+
+| What to check | Why it matters |
+| --- | --- |
+| Has the deal been analyzed? | Competitors, features, and drivers come from [extractors](/platform/explain/what-hindsight-extracts). Without them, there's little to compare. |
+| Does a rule cover this deal? | See the warning above. |
+| Is a required signal too strict? | One required signal can rule out every deal. |
+| Is the minimum score too high? | Lower it and test again. |
+| Are your catalogs complete? | Partial credit depends on competitor categories, products, and product areas. |
+| Is there enough history? | A new segment may have few deals to learn from. |
+
+## Use matches well
+
+Read the reasons, not only the score. Two deals that share a competitor but sell to different kinds of buyers may not teach you much.
+
+Useful questions to ask in chat:
+
+- "Find deals similar to this one that we won. What did we do differently?"
+- "In the closest matches, how did we handle the security objection?"
+- "What do these matches have in common that my deal doesn't?"
+
+To look for a theme across every deal instead of comparing one deal with others, see [How Hindsight finds evidence](/platform/explain/finding-evidence).

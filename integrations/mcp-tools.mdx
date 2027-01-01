@@ -1,78 +1,153 @@
 ---
 title: "MCP Tool Reference"
-description: "Tools for deal research, competitive intelligence, and quantitative analysis."
+description: "See every Hindsight tool your AI assistant can use, and when to use each one."
 ---
 
-[Connect Hindsight first](/integrations/mcp), then ask your assistant to choose the tools needed for the task. You do not need to memorize tool names to use the connector.
+[Connect Hindsight first](/integrations/mcp). Your assistant then picks the tools it needs, so you don't have to name them. This page is for when you want to steer it, write instructions for it, or build your own agent.
 
-## Available tools
+## Which tool for which question
 
-The server exposes the verified deal layer as a focused set of tools, grouped below. Most workflows open with **`fetch_hindsight_context`** to learn the workspace's competitors and deal stages, then branch into the relevant group. For the exact current surface — including parameters — call `tools/list` against the endpoint (see [Direct API setup](/integrations/mcp#direct-api)).
+| You want to | Use |
+| --- | --- |
+| Know what's in the workspace | `fetch_hindsight_context` |
+| Build a list of deals | `select_deal` |
+| Understand one deal | `get_deal`, then `search_deal_documents` for quotes |
+| Count objections, competitors, or other findings | `get_observation_catalog`, then `query_observations` |
+| Find examples of a theme in any deal | `search_across_deals` |
+| Find past deals like this one | `search_comparable_deals` |
+| See where deals stall or get lost | `get_pipeline_analytics` |
+| Do a custom calculation or make a chart | `pull_schema`, `create_dataset`, then `run_sandbox_dataset_analysis` |
+| Answer a question about a competitor | `search_competitive_assets`, then `search_competitive_intel`, then `search_web` |
+| Add a deal and its documents | `select_deal` to check for duplicates, then `create_account`, `create_deal`, and `upload_deal_document` |
 
-### Context & schema
+### Counting or searching?
 
-| Tool | Description |
-|---|---|
-| `fetch_hindsight_context` | Fetch workspace context, including deal stages and configured answer and observation schemas. Usually the first call. |
-| `pull_schema` | Fetch the CRM field schema for your workspace — field names and types for the deal grid. Use before `create_dataset`. |
+Searching returns the most relevant passages, not every one. To say how *many* deals had something, count findings with `query_observations`. Then search for quotes that explain the number. See [How Hindsight finds evidence](/platform/explain/finding-evidence).
 
-### Deals & pipeline
+## All tools
 
-| Tool | Description |
-|---|---|
-| `select_deal` | Filter and list deals by criteria (competitor, stage, amount, date, owner, and more). Pass a conceptual `semantic_query` to rank matches by similarity to a description instead of paging by date. Returns lean rows for fast triage. |
-| `get_deal` | Get full details for specific deals by ID. |
-| `search_comparable_deals` | Find the most comparable historical deals for a source deal, including each matching dimension and score. |
-| `search_across_deals` | Search all deal documents across the entire pipeline. |
-| `search_deal_documents` | Deep search within specific deals. |
-| `pull_full_document` | Fetch full document content by ID when retrieved chunks aren't enough. |
+### Start here
 
-### Competitive intelligence
+| Tool | What it does | When to use it |
+| --- | --- | --- |
+| `fetch_hindsight_context` | Returns your deal stages, custom answers, and the extractors and values you can filter by | First, before filtering by stage or finding |
 
-| Tool | Description |
-|---|---|
-| `search_competitive_assets` | Search battlecards and competitive assets. |
-| `search_competitive_intel` | Search pre-saved competitive intelligence. |
+### Deals
 
-### Knowledge base
+| Tool | What it does | When to use it |
+| --- | --- | --- |
+| `select_deal` | Lists deals by competitor, stage, amount, date, owner, and more. Can also rank them by how well they fit a description. | To choose which deals to look at |
+| `get_deal` | Returns the full record and findings for deals you name | After you have the deal IDs |
+| `search_comparable_deals` | Returns similar past deals, with a score and the reasons, using your [matching rules](/platform/explain/deal-matching) | To learn from deals like this one |
+| `search_across_deals` | Searches the documents on every deal | When you don't know which deals are relevant |
+| `search_deal_documents` | Searches the documents on up to 10 deals | When you know the deals and need evidence |
+| `pull_full_document` | Returns a whole document | When a passage needs more context |
 
-| Tool | Description |
-|---|---|
-| `search_knowledge_base` | Search your company's messaging docs, playbooks, and positioning. |
+### Findings
 
-### Live web research
+Findings are what your [extractors](/platform/explain/what-hindsight-extracts) saved. The tools call them *observations*.
 
-| Tool | Description |
-|---|---|
-| `search_web` | Live web search for competitive and market research. |
-| `scrape_url` | Extract content from a specific URL. |
-| `map_site_urls` | Discover and map the structure of a website. |
+| Tool | What it does | When to use it |
+| --- | --- | --- |
+| `get_observation_catalog` | Lists your extractors, their fields, and the values you can filter by | Before `query_observations`, to get exact IDs |
+| `query_observations` | Returns matching deals, the findings themselves, or counts with examples | For "how many," "how often," and "compared with what" |
 
-### Quantitative analysis
+`query_observations` can combine conditions, such as *lost deals where Acme was chosen and the buyer reacted badly to a feature*. It also reports how many deals were analyzed. A deal with no result is unknown, not a "no."
 
-For win-rate, trend, and segment questions over the deal grid.
+If a query covers too many deals or findings, it fails instead of returning a partial count. Narrow it by date, stage, or extractor.
 
-| Tool | Description |
-|---|---|
-| `create_dataset` | Build a structured dataset from your deal pipeline. |
-| `run_sandbox_dataset_analysis` | Run a user-supplied Python script against a dataset from `create_dataset` in an isolated, network-disabled sandbox, printing the requested aggregate or table and optionally saving up to 3 charts. Replaces the retired `analyze_dealgrid_subset`. |
+### Pipeline and analysis
 
-**Typical flow:** `pull_schema` → `create_dataset` → `run_sandbox_dataset_analysis`.
+| Tool | What it does | When to use it |
+| --- | --- | --- |
+| `get_pipeline_analytics` | Shows how deals move through stages: how many reach each one, how long they stay, which are overdue, and where they're lost | For questions about deal progress |
+| `pull_schema` | Lists the fields you can analyze, with sample values | Before `create_dataset` |
+| `create_dataset` | Saves a set of deals and fields to analyze | For a calculation the other tools can't do |
+| `run_sandbox_dataset_analysis` | Runs Python on that dataset, with no network access. Can return up to three charts. | After `create_dataset` |
 
-### Write back
+Try `query_observations` or `get_pipeline_analytics` first. They answer most counting questions in fewer steps.
 
-| Tool | Description |
-|---|---|
-| `upload_deal_document` | Attach a document to a deal — pass the text directly or a downloadable file URL (PDF, DOCX, audio, video). |
-| `upload_to_knowledge_base` | Upload your own company's docs, playbooks, case studies, or approved messaging to the knowledge base. |
-| `upload_competitive_intel` | Save competitor pricing, positioning, feature notes, or gathered news to the knowledge base. |
+`get_pipeline_analytics` uses recorded stage history. If you have several pipelines, ask about one at a time.
 
-<Note>
-Tool availability is role-based. By default, workspace admins can use every tool; managers can use the read tools plus the data-analysis tools; and members can use the read tools. Workspace admins can customize these permissions in **Settings → MCP Tools**.
-</Note>
+### Competitors and your Library
 
----
+| Tool | What it does | When to use it |
+| --- | --- | --- |
+| `search_competitive_assets` | Searches battlecards and approved competitive content | First, for any competitor question |
+| `search_competitive_intel` | Searches saved competitor pages and research | For facts your battlecards don't cover |
+| `search_knowledge_base` | Searches your own messaging, playbooks, and product documents | For your positioning and product facts |
 
-## Authentication and access
+### Web research
 
-OAuth connections use your Hindsight sign-in and selected workspace. API-key connections use a workspace-scoped key and its configured scopes. Your role and workspace tool settings also determine which tools are available. The tool list can change as Hindsight evolves; use `tools/list` for the current names and argument schemas available to your connection.
+| Tool | What it does | When to use it |
+| --- | --- | --- |
+| `search_web` | Searches the public web | When your saved content doesn't have the answer, or may be out of date |
+| `map_site_urls` | Lists the pages on a website | To find the right page, such as pricing |
+| `scrape_url` | Reads one web page | When you have the address |
+
+### Add data
+
+These tools save to your workspace. Only admins can use them by default.
+
+| Tool | What it does | When to use it |
+| --- | --- | --- |
+| `create_account` | Creates an account, or returns the one with the same name | Before creating a deal for a new company |
+| `create_deal` | Creates a deal, or returns the one with the same name | For deals that aren't in your CRM |
+| `upload_deal_document` | Adds text or a file to a deal, including audio and video | To add a call, email, or note as evidence |
+| `upload_to_knowledge_base` | Adds your own documents to the Library | For messaging, playbooks, and case studies |
+| `upload_competitive_intel` | Saves competitor information | To keep research for later |
+
+<Warning>
+Don't use `create_deal` for deals that sync from Salesforce or HubSpot. [Import them](/integrations/how-data-sync-works#which-deals-come-in) instead, so they stay up to date.
+</Warning>
+
+`create_account` and `create_deal` never change an existing record or write to your CRM. If several records have the same name, they stop and ask you to choose one.
+
+## Example: explain a trend
+
+> "Use Hindsight to find out whether security objections are hurting us in enterprise deals this quarter."
+
+A good run looks like this:
+
+<Steps>
+  <Step title="Get the right names">
+    `fetch_hindsight_context` and `get_observation_catalog` return your stages and the exact security objections you track.
+  </Step>
+  <Step title="Count">
+    `query_observations` compares how often they appear in won and lost deals, and how many deals were analyzed.
+  </Step>
+  <Step title="Explain">
+    `search_deal_documents` finds what buyers said in a few of the lost deals.
+  </Step>
+  <Step title="Answer">
+    The assistant gives the numbers, how many deals they cover, and quotes with sources.
+  </Step>
+</Steps>
+
+If your assistant skips the counting step, ask for it: *"Count this from saved findings first, then show examples."*
+
+## Who can use which tools
+
+| | Admins | Managers | Members |
+| --- | --- | --- | --- |
+| Deals, findings, competitors, Library, and web | Yes | Yes | Yes |
+| Pipeline and analysis | Yes | Yes | No |
+| Add data | Yes | No | No |
+
+These are the defaults. Admins can change them in **Settings → MCP tools**. Your assistant only sees the tools your role allows.
+
+### API key scopes
+
+If you connect with an API key instead of signing in, the key also needs the right scopes:
+
+| Scope | Tools |
+| --- | --- |
+| `deals:read` | `fetch_hindsight_context`, `select_deal`, `get_deal`, `search_comparable_deals`, findings, and pipeline and analysis |
+| `documents:read` | `search_across_deals`, `search_deal_documents`, `pull_full_document` |
+| `competitive_intel:read` | `search_competitive_assets`, `search_competitive_intel`, and web research |
+| `knowledge_base:read` | `search_knowledge_base` |
+| `deals:write` | `create_account`, `create_deal` |
+| `documents:write` | `upload_deal_document` |
+| `knowledge_base:write` | `upload_to_knowledge_base`, `upload_competitive_intel` |
+
+Tools can change as Hindsight evolves. For the current list and each tool's inputs, call `tools/list`. See [Direct API](/integrations/mcp#direct-api).
