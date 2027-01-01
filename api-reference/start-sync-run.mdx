@@ -5,7 +5,7 @@ openapi: 'POST /sync/runs'
 
 The first of three steps in a sync: start a run, [send records](/api-reference/send-sync-records), then [finish it](/api-reference/finish-sync-run). [Send your own data](/integrations/sync-your-data) explains the whole flow, with instructions for a coding agent.
 
-Read changes in your tools from `run.since`. Hindsight remembers where the last successful sync stopped, so your script doesn't store anything. Before the first one, `since` is a year ago.
+Read changes in your tools from `run.since`. Hindsight remembers where the last successful sync stopped. Before the first one, `since` is a year ago.
 
 | Mode | Use it for |
 |------|------------|
@@ -13,6 +13,20 @@ Read changes in your tools from `run.since`. Hindsight remembers where the last 
 | `sample` | A few deals, to check the result in Hindsight |
 | `backfill` | History, from the `since` you send |
 | `incremental` | The regular scheduled sync. The only mode that checks your analysis triggers. |
+
+## Historical windows
+
+For a resumable import, supply a fixed `since` and exclusive `until` in the past. Optionally set `window_hours` to limit the size of each run.
+
+```json
+{"source":"acme-crm","mode":"backfill","since":"2026-01-01T00:00:00Z","until":"2026-12-01T00:00:00Z","window_hours":168}
+```
+
+Read all sources from the returned `run.since` up to, but excluding, `run.until`. Finish the run, then repeat the original start request until `history.complete` is true. Failed windows are retried from the same checkpoint. Reduce the window or keep a durable page cursor for very dense data. The older unbounded backfill still works when you omit `until`.
+
+## Scheduled updates
+
+Send `scheduled: true` only when a timer starts an incremental run. Include `expected_every_hours` and leave out `since`. A manual test may report the cadence but cannot verify automatic delivery. The returned `deal_stages` list is for compatibility. New senders can ignore it.
 
 ## Errors
 
@@ -22,6 +36,7 @@ Read changes in your tools from `run.since`. Hindsight remembers where the last 
 | 400 | `too_many_sources` | Use the name of an existing source. A workspace can have 20. |
 | 401 | `unauthorized` | The key is missing, invalid, or expired. |
 | 403 | `forbidden` or `insufficient_scope` | The key needs the `sync:write` scope, and its creator must be an admin or manager. |
+| 409 | `backfill_complete` | The requested range is complete. Start an incremental sync. |
 | 409 | `run_active` | Another run for this source is in progress. It stops blocking after 60 minutes without records. |
 | 429 | `daily_run_limit` | Try again tomorrow (UTC). |
 | 429 | `rate_limit_exceeded` | Wait until `X-RateLimit-Reset` (Unix milliseconds), then retry. |

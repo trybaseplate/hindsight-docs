@@ -9,6 +9,8 @@ Send `failed` if your script stops early or crashes. Otherwise, the next run is 
 
 `next_since` is where the next incremental run starts. It moves forward only when a backfill or incremental run succeeds and `failures.will_retry` is 0, so records that failed for a temporary reason are sent again.
 
+For a bounded backfill, `history.through` reports the exclusive checkpoint. Only a successful final window can advance `next_since`, with an hour of overlap. A failed window or an unresolved record error keeps `history.complete` false. Scheduled incremental runs also require zero unresolved failures to verify delivery. Counts include attempts, so repeated sends may increase them without adding records.
+
 ## Errors
 
 | Status | Code | What to do |
@@ -53,8 +55,8 @@ curl -X POST "https://app.usehindsight.com/api/v1/sync/runs/0b7e4c1a-5d7e-4f0a-9
       {
         "record_type": "deal",
         "external_id": "opp_9",
-        "code": "unknown_stage",
-        "message": "Unknown stage \"Negotiating\"",
+        "code": "invalid_record",
+        "message": "Missing deal name",
         "retryable": false
       }
     ]

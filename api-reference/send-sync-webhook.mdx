@@ -17,10 +17,12 @@ Every record needs `type` and your own `external_id`. Fields you leave out keep 
 |------|---------------|----------|
 | `account` | `name` | `domain`, `website_url`, `industry`, `salesforce_account_id`, `hubspot_company_id` |
 | `contact` | `email` | `name`, `title`, `account_external_id` |
-| `deal` | `name` | `account_external_id`, `stage`, `amount`, `opened_at`, `close_date`, `owner_email`, `contact_external_ids`, `website_url`, `salesforce_opportunity_id`, `hubspot_deal_id` |
+| `deal` | `name` | `account_external_id`, `stage`, `stage_id`, `pipeline_id`, `pipeline_name`, `outcome`, `amount`, `opened_at`, `close_date`, `owner_email`, `contact_external_ids`, `website_url`, `salesforce_opportunity_id`, `hubspot_deal_id` |
 | `call` | `occurred_at`, `text`, `participants` | `duration_seconds`, and the fields below |
 | `email` | `occurred_at`, `text`, `participants` | The fields below |
 | `note` | `occurred_at`, `text` | `participants`, and the fields below |
+
+Send native stage labels, including custom ones. Use the source’s stable stage and pipeline IDs where available. Include `outcome` only when the source reports `open`, `won` or `lost`. Without an outcome, new stages remain unclassified. Existing workspace IDs and unique legacy labels still work. Include the complete stage information together whenever the stage changes.
 
 Calls, emails, and notes can also have `title`, `url`, `tool`, `deal_external_id`, `account_external_id`, `salesforce_opportunity_id`, `hubspot_deal_id`, and `calendar_event_id`. Each participant has an `email`, a `name`, or both. To remove one, send its `type` and `external_id` with `"deleted": true`.
 
