@@ -1,0 +1,269 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Docs animations</title>
+<!-- Open index.html?overview, ?insights or ?deal-matching in a browser to preview. Keep this in one file:
+     Mintlify adds any .js or .css file in this repo to every docs page. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=block');
+* { box-sizing: border-box; margin: 0; }
+html, body { background: #080F1E; overflow: hidden; }
+#stage { position: relative; width: 960px; height: 540px; overflow: hidden; color: #F4F6FA; font: 400 19px/1.4 Sora, sans-serif; }
+#stage > div { position: absolute; left: 0; top: 0; }
+svg { position: absolute; inset: 0; width: 960px; height: 540px; }
+.caption { width: 860px; text-align: center; font-size: 29px; font-weight: 600; letter-spacing: -.02em; }
+.card { background: #111B30; border: 1.5px solid #26334D; border-radius: 16px; padding: 22px 24px; }
+.card.hot { border-color: #FBBF24; }
+.label { color: #A3AEC2; font-size: 17px; }
+.title { font-size: 23px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.pill { background: #111B30; border: 1.5px solid #26334D; border-radius: 99px; padding: 8px 18px; white-space: nowrap; font-size: 18px; }
+.tag { display: inline-block; border-radius: 99px; padding: 4px 14px; font-size: 17px; font-weight: 500; white-space: nowrap; }
+.amber { color: #FBBF24; } .sky { color: #7DB8FF; } .green { color: #5FD6A4; } .red { color: #FF8F86; } .dim { color: #A3AEC2; }
+.tag.amber { background: #FBBF2420; } .tag.sky { background: #7DB8FF20; } .tag.green { background: #5FD6A420; } .tag.red { background: #FF8F8620; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.track { height: 10px; border-radius: 9px; background: #26334D; overflow: hidden; } .fill { height: 100%; border-radius: 9px; background: #FBBF24; }
+</style>
+<div id="stage"></div>
+<script>
+// Every animation is a pure function of time, so a frame always renders the same way.
+const W = 960, H = 540;
+const C = { bg: '#080F1E', card: '#111B30', line: '#26334D', text: '#F4F6FA', dim: '#A3AEC2', amber: '#FBBF24', sky: '#7DB8FF', green: '#5FD6A4', red: '#FF8F86' };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+/** 0 to 1 between start and start + duration. */
+const on = (t, start, duration = .6) => ease(clamp((t - start) / duration));
+/** Fades in at a, out at b. */
+const during = (t, a, b, d = .5) => on(t, a, d) * (1 - on(t, b, d));
+const mix = (a, b, p) => a + (b - a) * p;
+/** Moves through [time, value] stops. */
+function path(t, stops, d = .9) {
+  let v = stops[0][1];
+  for (const [at, next] of stops.slice(1)) v = mix(v, next, on(t, at, d));
+  return v;
+}
+
+const stage = document.getElementById('stage');
+function el(html, cls = '', parent = stage) {
+  const n = document.createElement('div');
+  n.className = cls; n.innerHTML = html; parent.append(n);
+  return n;
+}
+/** x and y are the element's centre. */
+function put(n, { x, y, o = 1, s = 1 }) {
+  n.style.opacity = o;
+  n.style.visibility = o < .004 ? 'hidden' : 'visible';
+  n.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${s})`;
+}
+const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`); stage.append(svg);
+function line(color = C.line, width = 2) {
+  const n = document.createElementNS(svg.namespaceURI, 'path');
+  n.setAttribute('fill', 'none'); n.setAttribute('stroke', color); n.setAttribute('stroke-width', width); n.setAttribute('stroke-linecap', 'round');
+  n.setAttribute('pathLength', 1); n.setAttribute('stroke-dasharray', '1 1'); svg.append(n);
+  return (x1, y1, x2, y2, p, o = 1) => {
+    const m = (x1 + x2) / 2;
+    n.setAttribute('d', `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`);
+    n.setAttribute('stroke-dashoffset', 1 - p); n.style.opacity = p < .004 ? 0 : o;
+  };
+}
+/** captions: [start, end, text]. One is on screen at a time. */
+function captions(list) {
+  const nodes = list.map(([a, b, text]) => [a, b, el(text, 'caption')]);
+  return t => nodes.forEach(([a, b, n]) => put(n, { x: W / 2, y: 58 + 8 * (1 - on(t, a, .5)), o: during(t, a, b - .35, .35) }));
+}
+async function start(duration, draw) {
+  window.DURATION = duration;
+  window.draw = t => { draw(t); stage.style.opacity = on(t, 0, .4) * (1 - on(t, duration - .5, .5)); };
+  await document.fonts.load('400 20px Sora'); await document.fonts.load('600 20px Sora'); await document.fonts.ready;
+  window.draw(0); window.READY = true;
+  if (!navigator.webdriver) { const begin = performance.now(); (function tick(now) { window.draw(((now - begin) / 1000) % duration); requestAnimationFrame(tick); })(begin); }
+}
+
+const scenes = {};
+
+scenes['overview'] = () => {
+const caption = captions([
+  [.2, 5, 'A buyer raises a concern on a call'],
+  [5, 10.2, 'Hindsight saves it, with the evidence'],
+  [10.2, 16, 'It finds the same concern in other deals'],
+  [16, 21.6, 'Then it gives the rep a next step'],
+  [21.6, 26, 'Your team and AI agents can use it all'],
+]);
+const call = el(`<div class="row"><span class="label">Call with Maya, Finance</span><span class="wave"></span></div>
+  <p class="quote" style="font-size:25px;line-height:1.45;margin-top:14px">“We have the budget, but I need a <span class="mark">stronger business case</span>.”</p>`, 'card');
+call.style.width = '560px';
+const wave = call.querySelector('.wave'); wave.style.cssText = 'display:flex;gap:4px;align-items:center;height:28px';
+const bars = Array.from({ length: 14 }, () => { const b = document.createElement('i'); b.style.cssText = 'width:4px;border-radius:4px;background:#7DB8FF'; wave.append(b); return b; });
+const mark = call.querySelector('.mark'); mark.style.cssText = 'background:linear-gradient(#FBBF24,#FBBF24) no-repeat 0 100%/0% 3px;padding-bottom:3px';
+
+const finding = el(`<div class="label">Objection</div><div class="title" style="margin:2px 0 14px">Unproven business impact</div>
+  <div class="row"><span class="label">Raised by</span><span>Maya, Finance</span></div>
+  <div class="row" style="margin:8px 0"><span class="label">Status</span><span class="tag amber">Open</span></div>
+  <div class="row"><span class="label">Evidence</span><span class="sky">Call transcript</span></div>`, 'card hot');
+finding.style.width = '390px';
+const link = line(C.amber, 2.5);
+
+const words = ['“Prove the ROI”', '“Can’t justify the spend”', '“What’s the return?”', '“Show me the impact”', '“Finance will push back”', '“We need the numbers”'];
+const spots = [[165, 165], [165, 290], [165, 415], [795, 165], [795, 290], [795, 415]];
+const others = words.map(w => el(w, 'pill')); const links = words.map(() => line(C.sky, 2));
+const hub = el(`<div class="title">Unproven<br>business impact</div><div style="margin-top:10px"><span class="n amber" style="font-size:44px;font-weight:600;line-height:1">1</span><div class="label unit">deal</div></div>`, 'card hot');
+hub.style.cssText += 'width:250px;text-align:center'; const count = hub.querySelector('.n'), unit = hub.querySelector('.unit');
+
+const play = el(`<div class="row"><span class="title">Next step for this deal</span><span class="tag sky">Slack</span></div>
+  <p class="dim" style="margin:8px 0 18px">Maya needs a stronger business case.</p>
+  <div class="a" style="padding:13px 0;border-top:1.5px solid #26334D"><b class="amber">1</b>&nbsp;&nbsp; Send the business-case template</div>
+  <div class="b" style="padding:13px 0 0;border-top:1.5px solid #26334D"><b class="amber">2</b>&nbsp;&nbsp; See how we won a similar deal</div>`, 'card');
+play.style.width = '560px'; const steps = [play.querySelector('.a'), play.querySelector('.b')];
+
+const flow = [['Calls, emails, CRM', 'What buyers said'], ['Findings', 'On every deal'], ['Insights', 'Across deals'], ['Next steps', 'For people and agents']]
+  .map(([a, b], i) => el(`<div style="font-weight:600;font-size:19px">${a}</div><div class="label" style="font-size:16px">${b}</div>`, 'card' + (i === 3 ? ' hot' : '')));
+flow.forEach(n => n.style.cssText += 'width:204px;padding:20px 8px;text-align:center'); const arrows = [0, 1, 2].map(() => line(C.amber, 2.5));
+
+start(26, t => {
+  caption(t);
+  const talking = 1 - on(t, 3.6, .6);
+  bars.forEach((b, i) => b.style.height = 5 + 20 * talking * Math.abs(Math.sin(t * 5 + i * 1.7) * Math.sin(t * 2.3 + i)) + 'px');
+  mark.style.backgroundSize = 100 * on(t, 2.6, 1) + '% 3px';
+  put(call, { x: path(t, [[0, 480], [5, 250]]), y: 300, o: on(t, .5) * (1 - on(t, 10, .5)), s: path(t, [[0, 1.12], [5, .82]]) });
+  link(480, 300, 545, 300, on(t, 5.9, .6), 1 - on(t, 10, .4));
+  put(finding, { x: mix(760, 740, on(t, 6.3)), y: 300, o: during(t, 6.3, 10.1) });
+  put(hub, { x: 480, y: 290, o: during(t, 10.6, 15.7), s: mix(.9, 1, on(t, 10.6)) });
+  others.forEach((n, i) => {
+    const at = 11.3 + i * .35, [x, y] = spots[i], left = x < 480;
+    put(n, { x: mix(x + (left ? -50 : 50), x, on(t, at)), y, o: during(t, at, 15.6) });
+    const edge = x + (left ? 1 : -1) * n.offsetWidth / 2;
+    links[i](edge, y, left ? 355 : 605, 290, on(t, at + .3, .5), .75 * (1 - on(t, 15.5, .4)));
+  });
+  const n = Math.round(mix(1, 12, clamp((t - 11.6) / 2.6))); count.textContent = n; unit.textContent = n === 1 ? 'deal' : 'deals this quarter';
+  put(play, { x: 480, y: mix(320, 300, on(t, 16.3)), o: during(t, 16.3, 21.2) });
+  steps.forEach((s, i) => s.style.opacity = on(t, 17.2 + i * .9));
+  flow.forEach((n, i) => put(n, { x: 120 + i * 240, y: mix(315, 300, on(t, 21.9 + i * .35)), o: on(t, 21.9 + i * .35) }));
+  arrows.forEach((a, i) => a(226 + i * 240, 300, 254 + i * 240, 300, on(t, 22.2 + i * .35, .3)));
+});
+};
+
+scenes['insights'] = () => {
+const caption = captions([
+  [.2, 4.8, 'Every deal leaves findings behind'],
+  [4.8, 9.6, 'Dreaming groups the ones that fit together'],
+  [9.6, 15.2, 'It checks each pattern against the evidence'],
+  [15.2, 19.4, 'What holds up becomes an insight'],
+  [19.4, 25, 'New deals make it stronger, or change it'],
+]);
+const centers = [[175, 330], [480, 330], [785, 330]];
+const items = [
+  ['Audit in March', 0], ['Needs audit logs', 0], ['New audit deadline', 0], ['Asked for an audit trail', 0],
+  ['Too much training', 1], ['Hard to learn', 1],
+  ['Asked for a discount', 2], ['Happy with the price', 2], ['Price came up late', 2], ['Price wasn’t an issue', 2],
+];
+const loose = [[190, 170], [505, 150], [790, 185], [330, 245], [650, 255], [150, 330], [450, 335], [790, 340], [270, 430], [620, 430]];
+const seen = {}; const pills = items.map(([text, g], i) => { const k = seen[g] = (seen[g] ?? -1) + 1; return { n: el(text, 'pill'), g, k, from: loose[i] }; });
+const size = [4, 2, 4];
+const frames = [['Audit deadline and<br>missing audit logs', 'It holds up', 'green', '4 deals, 4 accounts'], ['Training effort', 'Not enough evidence', 'red', 'Only 2 deals'], ['Price', 'Evidence disagrees', 'red', 'No clear pattern']]
+  .map(([title, verdict, tone, why]) => {
+    const n = el(`<div style="height:58px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:20px;line-height:1.25">${title}</div>
+      <div class="v" style="position:absolute;left:0;right:0;bottom:18px"><span class="tag ${tone}">${verdict}</span><div class="label" style="margin-top:6px">${why}</div></div>`, 'card');
+    n.style.cssText += 'width:284px;height:376px;text-align:center;padding:16px 12px'; stage.insertBefore(n, pills[0].n);
+    return n;
+  });
+const verdicts = frames.map(n => n.querySelector('.v'));
+const insight = el(`<div class="row"><span class="label">Insight</span><span class="status tag amber">Emerging</span></div>
+  <div class="title" style="margin:10px 0 18px;font-size:26px">Deals with an audit deadline often stall on missing audit logs</div>
+  <div class="row"><span class="label">Supporting deals</span><b class="num" style="font-size:24px">4</b></div>
+  <div class="track" style="margin:8px 0 20px"><div class="fill"></div></div>
+  <div class="next" style="border-top:1.5px solid #26334D;padding-top:16px"><span class="label">Recommended play</span><br>Send the security overview before the next call</div>`, 'card hot');
+insight.style.width = '590px';
+const status = insight.querySelector('.status'), num = insight.querySelector('.num'), fill = insight.querySelector('.fill'), next = insight.querySelector('.next');
+const fresh = Array.from({ length: 8 }, () => el('New deal', 'pill sky'));
+fresh.forEach(n => stage.insertBefore(n, insight)); // slide in behind the card
+
+start(25, t => {
+  caption(t);
+  const end = 1 - on(t, 14.9, .5);
+  frames.forEach((n, g) => {
+    const lost = g ? on(t, 13.3, .6) : 0;
+    put(n, { x: centers[g][0], y: 318, o: on(t, 6.4, .6) * (1 - .5 * lost) * end });
+    n.style.borderColor = !g && t > 11.4 ? C.green : C.line;
+    verdicts[g].style.opacity = on(t, 11 + g * .8, .5);
+  });
+  pills.forEach(({ n, g, k, from }, i) => {
+    const p = on(t, 5.1 + i * .06, 1.1), lost = g ? on(t, 13.3, .6) : 0;
+    const drift = (1 - p) * 5;
+    put(n, { x: mix(from[0], centers[g][0], p) + drift * Math.sin(t + i * 2), y: mix(from[1], 232 + k * 48, p) + drift * Math.cos(t * .9 + i), o: on(t, .5 + i * .22, .5) * (1 - .5 * lost) * end, s: mix(1, .94, p) });
+  });
+  put(insight, { x: 480, y: mix(335, 315, on(t, 15.5)), o: on(t, 15.5), s: 1 });
+  next.style.opacity = on(t, 17);
+  let total = 4;
+  fresh.forEach((n, i) => {
+    const at = 19.9 + i * .35, p = on(t, at, .8), left = i % 2 === 0;
+    if (p > .85) total++;
+    put(n, { x: mix(left ? 85 : 875, left ? 260 : 700, p), y: mix(185 + i * 38, 330, p), o: on(t, at - .3, .3) * (1 - on(t, at + .5, .3)), s: mix(1, .6, p) });
+  });
+  num.textContent = total; fill.style.width = mix(30, 90, clamp((t - 20.3) / 2.8)) + '%';
+  const active = t > 23.2; status.textContent = active ? 'Active' : 'Emerging'; status.className = 'status tag ' + (active ? 'green' : 'amber');
+});
+};
+
+scenes['deal-matching'] = () => {
+const caption = captions([
+  [.2, 4.6, 'Start with the deal you’re working on'],
+  [4.6, 12.2, 'Compare it with a past deal on five signals'],
+  [12.2, 18.2, 'Do the same for the rest, and rank them'],
+  [18.2, 23, 'Open the closest match to see why it fits'],
+  [23, 27, 'It shows how similar, not who will win'],
+]);
+const rows = [
+  ['Competitors', 30, 'Acme', 'Acme, Globex', .87, 'Shared'],
+  ['Features', 30, 'Audit logs, SSO', 'SSO', .87, 'Shared'],
+  ['Decision drivers', 20, 'Security', 'Pricing', 0, 'Different'],
+  ['Deal type', 10, 'New business', 'New business', 1, 'Same'],
+  ['Deal story', 10, 'Replacing old tool', 'Leaving old system', .8, 'Similar'],
+];
+const Y = i => 200 + i * 58;
+const mine = el('<div class="title">Your deal</div>'), past = el('<div class="title">Past deal A</div>'), head = el('<div class="label">How much it counts</div>');
+const cells = rows.map(([name, weight, a, b, hit, word], i) => ({
+  name: el(name, 'dim'), a: el(a, 'pill'), b: el(b, 'pill'), i, hit, weight,
+  bar: el(`<div class="row" style="font-size:17px;margin-bottom:5px;white-space:nowrap"><span>${name}</span><span class="w ${hit ? 'amber' : 'dim'}">${word}</span></div><div class="track" style="width:${weight * 8.2}px"><div class="fill"></div></div>`),
+}));
+cells.forEach(c => { c.bar.style.width = '246px'; c.fill = c.bar.querySelector('.fill'); c.word = c.bar.querySelector('.w'); });
+const final = [['Past deal A', 70], ['Past deal B', 85], ['Past deal C', 41], ['Past deal D', 18]];
+const ranks = [1, 0, 2, 3];
+const list = final.map(([name, score]) => {
+  const n = el(`<div class="row"><b style="width:140px;font-weight:600">${name}</b><div class="track" style="flex:1"><div class="fill"></div></div><span class="p" style="width:58px;text-align:right">0%</span></div>`, 'card');
+  n.style.cssText += 'width:640px;padding:18px 22px';
+  return { n, score, fill: n.querySelector('.fill'), p: n.querySelector('.p') };
+});
+const cut = el('<span class="label">Below 25%, so it isn’t shown</span>');
+const why = el(`<div class="row"><span class="title">Past deal B</span><span class="tag amber">85% similar</span></div><div class="label" style="margin:4px 0 16px">Why it matches</div>
+  ${[['Same competitor', 'Acme'], ['Same features', 'Audit logs, SSO'], ['Same driver group', 'Product']].map(([a, b]) => `<div class="r row" style="padding:12px 0;border-top:1.5px solid #26334D"><span class="dim">${a}</span><span>${b}</span></div>`).join('')}`, 'card hot');
+why.style.width = '600px'; why.style.paddingBottom = '12px'; const reasons = [...why.querySelectorAll('.r')];
+
+start(27, t => {
+  caption(t);
+  const out = 1 - on(t, 11.9, .5), cmp = on(t, 4.8, .9);
+  put(mine, { x: mix(480, 165, cmp), y: 138, o: on(t, .5) * out });
+  put(past, { x: 795, y: 138, o: on(t, 5.3) * out });
+  put(head, { x: 480, y: 138, o: on(t, 6) * out });
+  cells.forEach(c => {
+    const at = .9 + c.i * .35;
+    put(c.name, { x: 350, y: Y(c.i), o: during(t, at, 4.6, .4) });
+    put(c.a, { x: mix(590, 165, cmp), y: Y(c.i), o: on(t, at) * out });
+    put(c.b, { x: mix(835, 795, on(t, 5.3 + c.i * .1)), y: Y(c.i), o: on(t, 5.3 + c.i * .1) * out });
+    put(c.bar, { x: 480, y: Y(c.i), o: on(t, 6 + c.i * .1) * out });
+    const p = on(t, 7 + c.i * .75, .7); c.fill.style.width = 100 * c.hit * p + '%'; c.word.style.opacity = p;
+    c.a.style.borderColor = c.b.style.borderColor = c.hit && p > .5 ? C.amber : C.line;
+  });
+  const gone = on(t, 17.9, .5);
+  list.forEach((r, i) => {
+    const score = r.score * on(t, 13 + i * .25, 1), slot = mix(i, ranks[i], on(t, 15, 1)), low = i === 3 ? on(t, 16.3, .5) : 0;
+    put(r.n, { x: 480, y: 170 + slot * 84, o: on(t, 12.4 + i * .12) * (1 - gone) * (1 - .6 * low) });
+    r.fill.style.width = score + '%'; r.p.textContent = Math.round(score) + '%';
+    r.n.style.borderColor = i === 1 && t > 15.8 ? C.amber : C.line;
+  });
+  put(cut, { x: 480, y: 484, o: on(t, 16.4) * (1 - gone) });
+  put(why, { x: 480, y: mix(325, 308, on(t, 18.5)), o: on(t, 18.5) });
+  reasons.forEach((r, i) => r.style.opacity = on(t, 19.2 + i * .6));
+});
+};
+
+(scenes[location.search.slice(1)] ?? scenes.overview)();
+</script>
