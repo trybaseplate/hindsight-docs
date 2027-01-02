@@ -4,9 +4,27 @@ description: "Learn how Hindsight finds past deals that resemble the one you're 
 icon: "code-compare"
 ---
 
+import { Animation } from "/snippets/animation.jsx";
+
 When you're working a deal, the most useful precedent is a past deal that faced the same competitor, needed the same capabilities, and turned on the same issues. **Deal matching** finds those deals and shows why they match.
 
 You'll see matches under **Similar deals** on a deal, and when you ask about similar deals in chat. AI assistants connected through [MCP](/integrations/mcp) can look them up with `search_comparable_deals`.
+
+<Animation caption="Two deals compared on five signals, then ranked. Fictional example, no sound.">
+  <video
+    className="w-full rounded-xl"
+    src="/images/animations/deal-matching.mp4"
+    poster="/images/animations/deal-matching.jpg"
+    width="1440"
+    height="810"
+    aria-label="Animation: your deal is compared with a past deal on competitors, features, decision drivers, deal type and deal story. Four past deals are then ranked by similarity, and one below 25% is left out."
+    preload="none"
+    controls
+    loop
+    muted
+    playsInline
+  ></video>
+</Animation>
 
 <Note>
 The score measures how similar two deals are. It isn't the chance of winning.
